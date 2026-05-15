@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitation | Pang Yong & Rui Mei</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="clouds-container" id="clouds"></div>
+
+    <div class="progress-container" id="globalProgress">
+        <div class="progress-bar" id="progressBar">
+            <img src="img/plane.png" class="plane-indicator" alt="Plane">
+        </div>
+        <img src="img/changi.png" class="destination-icon" alt="Changi Airport Destination">
+    </div>
+
+    <section id="rsvp-gate" class="scene">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelope">
+                
+                <div class="envelope-side envelope-front">
+                    <div class="air-mail-border"></div>
+                    <div class="envelope-content">
+                        <h2>You are invited</h2>
+                        <p class="subtitle">Pang Yong & Rui Mei's Wedding Lunch</p>
+                        <p class="date-stamp">June 5, 2027</p>
+                        <div class="time-stamp">
+                            <p><strong>Solemnisation:</strong> 11:00 AM</p>
+                            <p><strong>Banquet:</strong> 12:30 PM</p>
+                        </div>
+                        
+                        <div class="rsvp-input-group">
+                            <input type="text" id="guestName" placeholder="Lead Passenger Name" required>
+                            <button id="btnOpenEnvelope" class="btn-primary">Accept Invitation</button>
+                            <button id="btnReject" class="btn-text">I can't make it</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="envelope-side envelope-back kiosk-screen">
+                    <div class="kiosk-glare"></div>
+                    <div class="selection-header kiosk-header">
+                        <span class="pulse-dot" id="kioskIndicator"></span>
+                        <h3>Self-Service Check-In</h3>
+                        <p style="font-size: 12px; color: #888;">Add passengers to issue boarding passes</p>
+                    </div>
+                    
+                    <div class="counter-grid">
+                        <div class="pax-type kiosk-panel">
+                            <span>Adults</span>
+                            <div class="stepper">
+                                <button type="button" onclick="updatePax('adult', -1)">-</button>
+                                <span id="adultCount">1</span>
+                                <button type="button" onclick="updatePax('adult', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="pax-type kiosk-panel">
+                            <span>Kids</span>
+                            <div class="stepper">
+                                <button type="button" onclick="updatePax('kids', -1)">-</button>
+                                <span id="kidsCount">0</span>
+                                <button type="button" onclick="updatePax('kids', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="passStackContainer" class="kiosk-ticket-slot"></div>
+                    
+                    <button id="btnConfirmCheckIn" class="btn-primary btn-kiosk">Issue Boarding Pass</button>
+
+                    <div class="printer-area">
+                        <div class="printer-base">
+                            <div class="printer-slot"></div>
+                        </div>
+                        <div id="physicalTicketOutput"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reject-message" class="hidden">
+            <div class="content-box">
+                <h2 style="color: #2c3e50;">No worries!</h2>
+                <p>We'll miss you at the terminal, but let's catch up another time!</p>
+                <button onclick="location.reload()" class="btn-primary" style="margin-top: 20px;">Go Back</button>
+            </div>
+        </div>
+    </section>
+
+    <main id="main-content" class="hidden">
+        
+        <section class="scene theme-cabin" id="section-meal">
+            <div class="windows-container">
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+            </div>
+
+            <div class="stewardess-interaction animate-in">
+                <div class="speech-bubble glass-effect">
+                    "Welcome Aboard! What is your Meal Preference for the Wedding Lunch?"
+                </div>
+                <div class="crew-avatar">👩‍✈️</div>
+                
+                <div class="plates-container" id="platesWrapper">
+                    <div class="plate" id="mealNonVeg" onclick="handleMealSelection('Non-Veg')">
+                        <div class="plate-inner">
+                            <span class="emoji-target" style="font-size: 45px; display: block; margin-bottom: 5px;">🥩</span>
+                            <span class="plate-label" style="font-size: 14px; font-weight: bold;">Non-Veg</span>
+                        </div>
+                    </div>
+                    <div class="plate" id="mealVeg" onclick="handleMealSelection('Veg')">
+                        <div class="plate-inner">
+                            <span class="emoji-target" style="font-size: 45px; display: block; margin-bottom: 5px;">🥗</span>
+                            <span class="plate-label" style="font-size: 14px; font-weight: bold;">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="allergy-napkin hidden" id="allergy-prompt">
+                    <p style="margin-bottom:10px; font-weight: bold; color: #555;">Notes / Allergies:</p>
+                    <textarea id="dietary" placeholder="Write any dietary restrictions here..."></textarea>
+                    <button class="btn-primary btn-small" onclick="finishMeal()">Confirm Menu</button>
+                    <button class="btn-text btn-reselect" onclick="resetMealSelection()">↺ Change Meal Preference</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene theme-immigration" id="section-arrival">
+            <div class="immigration-desk animate-in">
+                <div class="form-header">
+                    <span class="icon">🛂</span> ARRIVAL DECLARATION
+                </div>
+                <div class="form-body">
+                    <p class="form-label">TRANSPORTATION</p>
+                    <p style="font-size: 14px; margin-bottom: 10px; color: #555;">Are you planning to drive to the venue?</p>
+                    <div class="toggle-group" style="margin-bottom: 25px;">
+                        <button class="toggle-btn" id="parkYes" onclick="setParking(true)">✅ YES</button>
+                        <button class="toggle-btn" id="parkNo" onclick="setParking(false)">❌ NO</button>
+                    </div>
+
+                    <p class="form-label">ACCOMMODATION</p>
+                    <p style="font-size: 14px; margin-bottom: 10px; color: #555;">Will you require accommodation arrangements?</p>
+                    <div class="toggle-group">
+                        <button class="toggle-btn" id="accYes" onclick="setAccommodation(true)">🛏️ YES</button>
+                        <button class="toggle-btn" id="accNo" onclick="setAccommodation(false)">🏠 NO</button>
+                    </div>
+
+                    <button class="btn-primary" style="margin-top: 20px;" onclick="finishArrival()">Submit Declaration</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene theme-passport" id="section-summary">
+            <div class="summary-card animate-in">
+                <div class="stamp">CLEARED</div>
+                <h2 class="passport-header">OFFICIAL PASSPORT</h2>
+                
+                <div id="finalSummary" class="final-details"></div>
+                
+                <div class="final-action-zone">
+                    <button id="btnFinalSubmit" class="btn-stamp" onclick="submitAllData()">
+                        CONFIRM<br>ATTENDANCE
+                    </button>
+                    <p id="submitHint">Tap to finalize your RSVP</p>
+                </div>
+
+                <div class="calendar-buttons hidden" id="postSubmitActions">
+                    <button class="btn-calendar google-cal" onclick="addToGoogle()">
+                        📅 Add to Google Calendar
+                    </button>
+                    <button class="btn-calendar apple-cal" onclick="addToApple()">
+                        🍎 Add to Apple Calendar
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
