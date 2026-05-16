@@ -40,19 +40,19 @@ function updatePax(type, val) {
     pax[type] += val;
     document.getElementById(type + 'Count').innerText = pax[type];
     
-    // Slow blink on indicator
-    const indicator = document.getElementById('kioskIndicator');
-    indicator.classList.add('pulse-slow');
-    setTimeout(() => indicator.classList.remove('pulse-slow'), 2500);
-
+    // FAST Blink (0.15s pulse repeated 3 times = fast flashing)
+    gsap.fromTo("#kioskIndicator", 
+        { backgroundColor: "#ff9800", boxShadow: "0 0 15px #ff9800" }, 
+        { backgroundColor: "#2ecc71", boxShadow: "0 0 8px #2ecc71", duration: 0.15, yoyo: true, repeat: 3, ease: "power1.inOut" }
+    );
     gsap.fromTo("#passStackContainer", { backgroundColor: "#c8d6e5" }, { backgroundColor: "#e0e6ed", duration: 0.5 });
+    
     renderPasses(true);
 }
 
 function renderPasses(animate = false) {
     const container = document.getElementById('passStackContainer');
     container.innerHTML = ''; 
-    let count = 0;
     const addCard = (label, icon) => {
         const div = document.createElement('div');
         div.className = 'boarding-pass-card';
@@ -66,13 +66,6 @@ function renderPasses(animate = false) {
         gsap.from(container.lastChild, { x: -20, opacity: 0, duration: 0.3 });
         container.scrollTop = container.scrollHeight;
     }
-}
-
-function updateProgressBar(percentage) {
-    const bar = document.getElementById('progressBar');
-    bar.style.width = percentage + '%';
-    const plane = document.querySelector('.plane-indicator');
-    plane.style.opacity = percentage >= 95 ? '0' : '1';
 }
 
 document.getElementById('btnConfirmCheckIn').addEventListener('click', async () => {
@@ -101,8 +94,20 @@ function startFlightTransition() {
     document.getElementById('globalProgress').style.display = 'block';
     document.body.style.overflowY = "auto";
     document.getElementById('main-content').classList.remove('hidden');
-    ScrollTrigger.refresh();
-    setTimeout(() => updateProgressBar(33), 100);
+    
+    // Smooth Scroll Progress Bar mapped to main content
+    ScrollTrigger.create({
+        trigger: "#main-content",
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => {
+            let progress = Math.max(5, self.progress * 100);
+            document.getElementById('progressBar').style.width = progress + '%';
+            const plane = document.querySelector('.plane-indicator');
+            if(plane) plane.style.opacity = progress >= 95 ? '0' : '1';
+        }
+    });
+
     gsap.to(window, { scrollTo: "#section-meal", duration: 1.2 });
 }
 
@@ -157,7 +162,6 @@ function resetMealSelection() {
 
 function finishMeal() {
     guestData.dietary = document.getElementById('dietary').value.trim() || "NONE";
-    updateProgressBar(66);
     gsap.to(window, { scrollTo: "#section-arrival", duration: 1.2 });
 }
 
@@ -176,7 +180,6 @@ function setAccommodation(val) {
 function finishArrival() {
     if(guestData.parking === null || guestData.accommodation === null) return alert("Please complete declaration.");
     updateSummary();
-    updateProgressBar(100);
     gsap.to(window, { scrollTo: "#section-summary", duration: 1.5 });
 }
 
@@ -184,32 +187,31 @@ function updateSummary() {
     const totalPax = pax.adult + pax.kids;
     const passCode = `SGP<<${guestData.name.toUpperCase().replace(/\s/g, '<')}<<<<<<<<<<<<<<<<<<`.substring(0, 34);
     
-    // Using reduced height styling blocks
+    // Tightly condensed HTML for passport details to fit perfectly on mobile screen
     document.getElementById('finalSummary').innerHTML = `
-        <div style="display: flex; gap: 15px; margin-bottom: 15px; align-items: center;">
-            <div style="width: 60px; height: 80px; background: #e0e6ed; border: 1px solid #bdc3c7; display: flex; align-items: center; justify-content: center; font-size: 30px;">👤</div>
+        <div style="display: flex; gap: 10px; margin-bottom: 8px; align-items: center;">
+            <div style="width: 45px; height: 55px; background: #e0e6ed; border: 1px solid #bdc3c7; display: flex; align-items: center; justify-content: center; font-size: 20px;">👤</div>
             <div style="font-family: 'Courier New', Courier, monospace;">
-                <div style="font-size: 10px; color: #7f8c8d;">NAME</div>
-                <div style="font-size: 16px; font-weight: bold; color: #192a56;">${guestData.name.toUpperCase()}</div>
+                <div style="font-size: 9px; color: #7f8c8d;">NAME</div>
+                <div style="font-size: 13px; font-weight: bold; color: #192a56;">${guestData.name.toUpperCase()}</div>
             </div>
         </div>
         
-        <div class="passport-field"><strong>LOCATION:</strong> <span>CROWNE PLAZA, T3 CHANGI AIRPORT<br>Camellia Room, Level 2</span></div>
-        <div class="passport-field"><strong>ADDRESS:</strong> <span>75 Airport Boulevard,<br>Terminal 3, S819664</span></div>
+        <div class="passport-field"><strong>LOCATION:</strong> <span>CROWNE PLAZA, T3 CHANGI AIRPORT<br>CAMELLIA ROOM, LEVEL 2</span></div>
+        <div class="passport-field"><strong>ADDRESS:</strong> <span>75 AIRPORT BOULEVARD,<br>CHANGI AIRPORT TERMINAL 3, S819664</span></div>
         <div class="passport-field"><strong>DATE:</strong> <span>05 JUN 2027</span></div>
-        <div class="passport-field"><strong>TIME:</strong> <span>11:00 AM (Solemnisation)<br>12:30 PM (Wedding Lunch)</span></div>
-        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 10px 0;">
-        <div class="passport-field"><strong>PARTY SIZE:</strong> <span>${totalPax} (${pax.adult} Adult, ${pax.kids} Child)</span></div>
+        <div class="passport-field"><strong>TIME:</strong> <span>11:00 AM (SOLEMNISATION)<br>12:30 PM (WEDDING LUNCH)</span></div>
+        <hr style="border: 0; border-top: 1px dashed #ccc; margin: 6px 0;">
+        <div class="passport-field"><strong>PARTY SIZE:</strong> <span>${totalPax} (${pax.adult} ADULT, ${pax.kids} CHILD)</span></div>
         <div class="passport-field"><strong>MEAL PREF:</strong> <span>${guestData.meal}</span></div>
         <div class="passport-field"><strong>REMARKS:</strong> <span>${guestData.dietary}</span></div>
-        <div class="passport-field"><strong>PARKING:</strong> <span>${guestData.parking ? "ISSUED" : "N/A"}</span></div>
-        <div class="passport-field"><strong>STAY:</strong> <span>${guestData.accommodation ? "REQUESTED" : "N/A"}</span></div>
-        <div style="margin-top: 15px; font-family: monospace; font-size: 12px; letter-spacing: 1px; color: #555;">${passCode}</div>
+        <div class="passport-field"><strong>PARKING:</strong> <span>${guestData.parking ? "ISSUED" : "NONE"}</span></div>
+        <div class="passport-field"><strong>STAY:</strong> <span>${guestData.accommodation ? "REQUESTED" : "NONE"}</span></div>
+        <div style="margin-top: 6px; font-family: monospace; font-size: 9px; letter-spacing: 1px; color: #555;">${passCode}</div>
     `;
 }
 
 function submitAllData() {
-    // -> Insert your backend / database save logic here! <-
     console.log("Saving Final Data: ", guestData, pax);
 
     const btn = document.getElementById('btnFinalSubmit');
@@ -220,8 +222,8 @@ function submitAllData() {
     btn.style.background = "#27ae60";
     btn.style.color = "white";
     btn.style.borderColor = "#27ae60";
-    btn.innerHTML = "RSVP<br>RECEIVED";
-    btn.disabled = true; // Prevent duplicate submissions
+    btn.innerHTML = "RSVP<br>CONFIRMED";
+    btn.disabled = true;
     
     hint.innerText = "Thank you! Your attendance is confirmed.";
 
@@ -229,6 +231,32 @@ function submitAllData() {
     const calendarSection = document.getElementById('postSubmitActions');
     calendarSection.classList.remove('hidden');
     gsap.fromTo(calendarSection, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.5 });
+
+    // REVEAL SURPRISE SECTION FOR RUI MEI
+    const surpriseSec = document.getElementById('section-surprise');
+    surpriseSec.classList.remove('hidden');
+    ScrollTrigger.refresh();
+
+    // Auto-scroll down to the surprise section after a brief pause
+    setTimeout(() => {
+        gsap.to(window, { scrollTo: "#section-surprise", duration: 1.5, ease: "power2.inOut" });
+        // Pulse the gift box to draw attention to it
+        document.getElementById('giftBox').classList.add('wiggle');
+    }, 2000);
+}
+
+// Interactive Gift Box Logic
+function openGift() {
+    const box = document.getElementById('giftBox');
+    box.classList.remove('wiggle');
+    box.onclick = null; // Disable clicking again
+
+    gsap.to(box, { scale: 1.3, rotation: 15, yoyo: true, repeat: 3, duration: 0.1, onComplete: () => {
+        box.innerText = "💝";
+        const msgContainer = document.getElementById('surpriseMessage');
+        msgContainer.classList.remove('hidden');
+        gsap.fromTo(msgContainer, { opacity: 0, scale: 0.8, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 1, ease: "back.out(1.5)" });
+    }});
 }
 
 function addToGoogle() {

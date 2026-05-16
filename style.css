@@ -16,9 +16,9 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .btn-reselect { color: #e74c3c; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; }
 
 /* BIGGER CALENDAR BUTTONS */
-.calendar-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+.calendar-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .btn-calendar { 
-    padding: 16px; font-size: 16px; border: none; border-radius: 8px; 
+    padding: 12px; font-size: 14px; border: none; border-radius: 8px; 
     font-weight: bold; cursor: pointer; display: flex; align-items: center; 
     justify-content: center; gap: 10px; width: 100%; transition: transform 0.2s ease, box-shadow 0.2s ease; 
 }
@@ -26,15 +26,15 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .google-cal { background: #4285F4; color: white; }
 .apple-cal { background: #000000; color: white; }
 
-/* PROGRESS BAR (70px) */
+/* PROGRESS BAR (Smooth Transition) */
 .progress-container {
     position: fixed; top: 0; width: 100%; height: 70px;
     background: rgba(255, 255, 255, 0.95); z-index: 1000;
     display: none; border-bottom: 2px solid #3498db;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
-.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #87ceeb, #3498db); position: relative; transition: width 1s ease-in-out; }
-.plane-indicator { position: absolute; right: -15px; top: 15px; height: 40px; width: auto; transition: opacity 0.5s ease; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #87ceeb, #3498db); position: relative; transition: width 0.15s ease-out; }
+.plane-indicator { position: absolute; right: -15px; top: 15px; height: 40px; width: auto; transition: opacity 0.3s ease; }
 .destination-icon { position: absolute; right: 10px; top: 5px; height: 60px; width: auto; }
 
 /* SCENES */
@@ -43,16 +43,16 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .cloud { width: 180px; height: 50px; background: #fff; border-radius: 100px; position: absolute; opacity: 0.6; }
 .cloud:after { content:''; width:80px; height:80px; background:#fff; position:absolute; top:-40px; left:30px; border-radius:50%; }
 
-/* CABIN THEME */
+/* CABIN THEME & PLANE WINDOWS (Mobile Fix) */
 .theme-cabin { background: linear-gradient(to bottom, #ecf0f1, #bdc3c7); }
-.windows-container { position: absolute; top: 15%; width: 100%; display: flex; justify-content: space-around; padding: 0 5%; opacity: 0.8; }
+.windows-container { position: absolute; top: 15%; width: 100%; display: flex; justify-content: space-around; padding: 0 5%; opacity: 0.8; overflow: hidden; }
 .airplane-window {
-    width: 140px; height: 210px; background: #87ceeb;
-    border: 20px solid #ffffff; border-radius: 70px;
-    box-shadow: inset 0 0 25px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.1);
-    display: none; position: relative; overflow: hidden;
+    width: 60px; height: 90px; background: #87ceeb;
+    border: 8px solid #ffffff; border-radius: 30px;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.1);
+    position: relative; overflow: hidden; display: block;
 }
-@media(min-width: 768px) { .airplane-window { display: block; } }
+@media(min-width: 768px) { .airplane-window { width: 140px; height: 210px; border-width: 20px; border-radius: 70px; } }
 
 /* IMMIGRATION THEME */
 .theme-immigration { background: linear-gradient(135deg, #e0eaf5 0%, #b8c6db 100%); }
@@ -64,43 +64,55 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .form-body { padding: 30px 25px; }
 .form-label { font-weight: 800; font-size: 13px; color: #7f8c8d; border-bottom: 2px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; }
 
-/* PASSPORT THEME (Shrunken vertically) */
+/* PASSPORT THEME (Ultra-Compressed height) */
 .theme-passport { background: #1e272e; } 
 .summary-card {
     background: #fdfbf7; border-radius: 6px 16px 16px 6px;
     box-shadow: -15px 0 25px rgba(0,0,0,0.15) inset, 0 15px 30px rgba(0,0,0,0.4);
-    border-left: 25px solid #192a56; 
-    padding: 25px; /* Reduced from 40px */
-    position: relative; width: 100%; max-width: 480px; z-index: 5;
+    border-left: 20px solid #192a56; 
+    padding: 15px; /* Extremely tight padding */
+    position: relative; width: 100%; max-width: 420px; z-index: 5;
 }
 .stamp {
-    position: absolute; top: 20px; right: 20px;
-    color: #e74c3c; border: 3px solid #e74c3c;
-    padding: 5px 12px; font-weight: bold; font-size: 20px; /* Reduced size */
-    transform: rotate(-15deg); border-radius: 8px; opacity: 0.7;
+    position: absolute; top: 12px; right: 12px;
+    color: #e74c3c; border: 2px solid #e74c3c;
+    padding: 2px 6px; font-weight: bold; font-size: 14px;
+    transform: rotate(-15deg); border-radius: 6px; opacity: 0.7;
     font-family: 'Courier New', Courier, monospace;
 }
-.passport-header { font-family: Arial, sans-serif; text-transform: uppercase; margin-bottom: 15px; border-bottom: 2px solid #192a56; padding-bottom: 5px; color: #192a56; font-size: 18px; }
+.passport-header { font-family: Arial, sans-serif; text-transform: uppercase; margin-bottom: 8px; border-bottom: 2px solid #192a56; padding-bottom: 4px; color: #192a56; font-size: 14px; font-weight: 800; }
 .passport-field {
     display: flex; align-items: flex-start; font-family: 'Courier New', Courier, monospace; 
-    font-size: 13px; color: #2c3e50; margin-bottom: 8px; /* Tightened spacing */
-    text-transform: uppercase; line-height: 1.3;
+    font-size: 10px; /* Reduced for ultra fit */
+    color: #2c3e50; margin-bottom: 4px; /* Ultra tight lines */
+    text-transform: uppercase; line-height: 1.1;
 }
-.passport-field strong { color: #7f8c8d; width: 130px; flex-shrink: 0; }
+.passport-field strong { color: #7f8c8d; width: 90px; flex-shrink: 0; }
 .passport-field span { flex-grow: 1; }
 
-/* FINAL SUBMIT STAMP */
-.final-action-zone { text-align: center; margin: 15px 0 10px 0; }
-#submitHint { font-size: 12px; color: #7f8c8d; margin-top: 8px; font-style: italic; }
+/* FINAL SUBMIT STAMP (Compressed) */
+.final-action-zone { text-align: center; margin: 8px 0 5px 0; }
+#submitHint { font-size: 10px; color: #7f8c8d; margin-top: 4px; font-style: italic; }
 .btn-stamp {
-    background: transparent; border: 4px double #c0392b; color: #c0392b;
-    padding: 10px; border-radius: 50%; width: 110px; height: 110px; /* Shrunk slightly */
-    cursor: pointer; font-weight: bold; font-size: 13px; line-height: 1.4;
+    background: transparent; border: 3px double #c0392b; color: #c0392b;
+    padding: 5px; border-radius: 50%; width: 75px; height: 75px;
+    cursor: pointer; font-weight: bold; font-size: 10px; line-height: 1.1;
     transform: rotate(-15deg); transition: all 0.2s; display: inline-flex;
     align-items: center; justify-content: center; text-align: center;
 }
 .btn-stamp:hover { transform: scale(1.05) rotate(-15deg); }
 .btn-stamp:active { transform: scale(0.95) rotate(0deg); color: #e74c3c; border-color: #e74c3c; }
+
+/* SURPRISE THEME */
+.theme-surprise { background: linear-gradient(135deg, #fff0f5 0%, #ffd1dc 100%); }
+.surprise-content { text-align: center; z-index: 10; }
+.interactive-gift { font-size: 100px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+.interactive-gift:hover { transform: scale(1.1); }
+@keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+.wiggle { animation: wiggle 0.5s ease-in-out infinite; }
+.surprise-text-container { margin-top: 20px; background: rgba(255,255,255,0.8); padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(255,105,180,0.2); }
+.romantic-text { font-family: 'Georgia', serif; color: #d63031; font-size: 26px; line-height: 1.4; margin-bottom: 10px; }
+.romantic-subtext { font-style: italic; color: #555; font-size: 16px; }
 
 /* ENVELOPE & KIOSK */
 .envelope-wrapper { perspective: 1200px; z-index: 10; }
@@ -113,14 +125,7 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 #guestName { width: 100%; padding: 14px; margin-bottom: 18px; border: 1px solid #bdc3c7; border-radius: 6px; text-align: center; }
 
 .kiosk-screen { transform: rotateY(180deg); background: #f0f3f4; border: 12px solid #bdc3c7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; position: relative; }
-.pulse-dot { display: inline-block; width: 8px; height: 8px; background: #2ecc71; border-radius: 50%; position: absolute; top: 15px; right: 15px; transition: background-color 0.3s; }
-
-@keyframes slowPulse {
-    0% { background-color: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
-    50% { background-color: #ff9800; box-shadow: 0 0 15px #ff9800; }
-    100% { background-color: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
-}
-.pulse-slow { animation: slowPulse 1.5s ease-in-out infinite; }
+.pulse-dot { display: inline-block; width: 8px; height: 8px; background: #2ecc71; border-radius: 50%; position: absolute; top: 15px; right: 15px; transition: background-color 0.1s; }
 
 .counter-grid { display: flex; gap: 10px; margin-bottom: 10px; }
 .kiosk-panel { flex: 1; background: white; padding: 10px; border-radius: 8px; text-align: center; transition: background 0.3s; }
@@ -147,9 +152,9 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .glass-effect {
     background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-    padding: 25px; border-radius: 20px; margin-bottom: 25px; font-style: italic; color: #333;
+    padding: 20px; border-radius: 20px; margin-bottom: 20px; font-style: italic; color: #333; font-size: 14px;
 }
-.crew-avatar { font-size: 70px; margin-bottom: 15px; display: block; text-align: center; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); } 
+.crew-avatar { font-size: 70px; margin-bottom: 10px; display: block; text-align: center; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); } 
 
 .plates-container { display: flex; justify-content: center; gap: 20px; position: relative; height: 150px;}
 .plate { 
@@ -160,12 +165,12 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 #mealVeg { right: 10%; }
 
 .allergy-napkin { 
-    background: #fdfbf7; padding: 20px; margin-top: 25px; 
+    background: #fdfbf7; padding: 15px; margin-top: 25px; 
     box-shadow: 2px 5px 15px rgba(0,0,0,0.1); 
     transform: rotate(-2deg); 
     border: 2px dashed #bdc3c7;
 }
-.allergy-napkin textarea { width: 100%; min-height: 60px; font-family: 'Courier New', Courier, monospace; border: none; border-bottom: 1px solid #ccc; background: transparent; resize: none; }
+.allergy-napkin textarea { width: 100%; min-height: 50px; font-family: 'Courier New', Courier, monospace; border: none; border-bottom: 1px solid #ccc; background: transparent; resize: none; }
 
 .toggle-group { display: flex; gap: 15px; }
 .toggle-btn { 
@@ -185,6 +190,6 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 @media (max-width: 450px) {
     .envelope { width: 310px; height: 480px; }
     .plate { width: 110px; height: 110px; }
-    .passport-field { flex-direction: column; margin-bottom: 10px; }
-    .passport-field strong { width: 100%; margin-bottom: 2px; }
+    .passport-field { flex-direction: column; margin-bottom: 4px; }
+    .passport-field strong { width: 100%; margin-bottom: 1px; }
 }
