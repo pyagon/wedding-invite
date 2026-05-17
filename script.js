@@ -1,7 +1,7 @@
 gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
 let pax = { adult: 1, kids: 0 };
-let guestData = { name: "", parking: null, accommodation: null, meal: "", dietary: "" };
+let guestData = { name: "", attending: null, parking: null, accommodation: null, meal: "", dietary: "" };
 let mealSelectedFlag = false;
 
 function initClouds() {
@@ -23,14 +23,26 @@ document.getElementById('btnOpenEnvelope').addEventListener('click', () => {
         return;
     }
     guestData.name = name;
+    guestData.attending = true;
     renderPasses();
     gsap.to("#envelope", { rotationY: 180, duration: 0.8, ease: "back.inOut(1.2)" });
 });
 
 document.getElementById('btnReject').addEventListener('click', () => {
+    const name = document.getElementById('guestName').value.trim();
+    if(!name) {
+        gsap.to("#guestName", { x: [-10, 10, -10, 10, 0], duration: 0.4 });
+        return;
+    }
+    
+    guestData.name = name;
+    guestData.attending = false;
+    document.getElementById('rejectName').innerText = name.toUpperCase();
+
     gsap.to("#envelopeWrapper", { opacity: 0, scale: 0.8, duration: 0.5, onComplete: () => {
         document.getElementById('envelopeWrapper').classList.add('hidden');
         document.getElementById('reject-message').classList.remove('hidden');
+        console.log("Guest Cannot Attend: ", guestData);
     }});
 });
 
@@ -40,7 +52,6 @@ function updatePax(type, val) {
     pax[type] += val;
     document.getElementById(type + 'Count').innerText = pax[type];
     
-    // FAST Blink (0.15s pulse repeated 3 times = fast flashing)
     gsap.fromTo("#kioskIndicator", 
         { backgroundColor: "#ff9800", boxShadow: "0 0 15px #ff9800" }, 
         { backgroundColor: "#2ecc71", boxShadow: "0 0 8px #2ecc71", duration: 0.15, yoyo: true, repeat: 3, ease: "power1.inOut" }
@@ -76,6 +87,11 @@ document.getElementById('btnConfirmCheckIn').addEventListener('click', async () 
     btn.disabled = true;
     btn.innerText = "Printing...";
 
+    gsap.fromTo("#kioskIndicator", 
+        { backgroundColor: "#ff9800", boxShadow: "0 0 15px #ff9800" }, 
+        { backgroundColor: "#2ecc71", boxShadow: "0 0 8px #2ecc71", duration: 0.1, yoyo: true, repeat: 15, ease: "power1.inOut" }
+    );
+
     for(let i = 0; i < total; i++) {
         const ticket = document.createElement('div');
         ticket.className = 'printed-ticket';
@@ -95,7 +111,6 @@ function startFlightTransition() {
     document.body.style.overflowY = "auto";
     document.getElementById('main-content').classList.remove('hidden');
     
-    // Smooth Scroll Progress Bar mapped to main content
     ScrollTrigger.create({
         trigger: "#main-content",
         start: "top top",
@@ -111,7 +126,6 @@ function startFlightTransition() {
     gsap.to(window, { scrollTo: "#section-meal", duration: 1.2 });
 }
 
-// Meal selection with Reselect capabilities
 function handleMealSelection(type) {
     if(mealSelectedFlag) return;
     mealSelectedFlag = true;
@@ -122,28 +136,23 @@ function handleMealSelection(type) {
     const emoji = selectedPlate.querySelector('.emoji-target');
     const wrapper = document.getElementById('platesWrapper');
     
-    // Hide other plate
     gsap.to(otherPlate, { opacity: 0, scale: 0, duration: 0.4 });
     
-    // Move selected to center
     const containerCenter = wrapper.offsetWidth / 2;
     const plateCenter = selectedPlate.offsetLeft + (selectedPlate.offsetWidth / 2);
     const moveX = containerCenter - plateCenter;
     
     gsap.to(selectedPlate, { x: moveX, scale: 1.2, duration: 0.8, ease: "power2.inOut", borderColor: "#3498db" });
 
-    // Bite Animation (3 chunks using polygon clip-path)
     const tl = gsap.timeline({ delay: 1 });
-    tl.to(emoji, { clipPath: "polygon(0% 0%, 100% 0%, 100% 70%, 70% 70%, 70% 100%, 0% 100%)", duration: 0.2 }) // Bite 1
-      .to(emoji, { clipPath: "polygon(0% 0%, 100% 0%, 100% 40%, 40% 40%, 40% 100%, 0% 100%)", duration: 0.2, delay: 0.4 }) // Bite 2
-      .to(emoji, { opacity: 0, scale: 0.5, duration: 0.2, delay: 0.4 }); // Eaten!
+    tl.to(emoji, { clipPath: "polygon(0% 0%, 100% 0%, 100% 70%, 70% 70%, 70% 100%, 0% 100%)", duration: 0.2 }) 
+      .to(emoji, { clipPath: "polygon(0% 0%, 100% 0%, 100% 40%, 40% 40%, 40% 100%, 0% 100%)", duration: 0.2, delay: 0.4 }) 
+      .to(emoji, { opacity: 0, scale: 0.5, duration: 0.2, delay: 0.4 }); 
 
-    // Slowly reveal Napkin
     document.getElementById('allergy-prompt').classList.remove('hidden');
     gsap.fromTo("#allergy-prompt", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.5, delay: 2.2, ease: "power2.out" });
 }
 
-// Reverses the plate animation to let users choose again
 function resetMealSelection() {
     mealSelectedFlag = false;
     guestData.meal = "";
@@ -152,7 +161,6 @@ function resetMealSelection() {
         document.getElementById('allergy-prompt').classList.add('hidden');
     }});
 
-    // Reset plate styling and position
     gsap.killTweensOf('.plate');
     gsap.killTweensOf('.emoji-target');
 
@@ -185,9 +193,11 @@ function finishArrival() {
 
 function updateSummary() {
     const totalPax = pax.adult + pax.kids;
-    const passCode = `SGP<<${guestData.name.toUpperCase().replace(/\s/g, '<')}<<<<<<<<<<<<<<<<<<`.substring(0, 34);
+    const mrzName = guestData.name.toUpperCase().replace(/\s/g, '<');
     
-    // Tightly condensed HTML for passport details to fit perfectly on mobile screen
+    const mrzLine1 = `P<SGP${mrzName}`.padEnd(44, '<').substring(0, 44).replace(/</g, '&lt;');
+    const mrzLine2 = `WDF202706057<SGP<<<<<<<<<<<7ANIV<<<<<<<<<<<<`.substring(0, 44).replace(/</g, '&lt;');
+    
     document.getElementById('finalSummary').innerHTML = `
         <div style="display: flex; gap: 10px; margin-bottom: 8px; align-items: center;">
             <div style="width: 45px; height: 55px; background: #e0e6ed; border: 1px solid #bdc3c7; display: flex; align-items: center; justify-content: center; font-size: 20px;">👤</div>
@@ -203,11 +213,15 @@ function updateSummary() {
         <div class="passport-field"><strong>TIME:</strong> <span>11:00 AM (SOLEMNISATION)<br>12:30 PM (WEDDING LUNCH)</span></div>
         <hr style="border: 0; border-top: 1px dashed #ccc; margin: 6px 0;">
         <div class="passport-field"><strong>PARTY SIZE:</strong> <span>${totalPax} (${pax.adult} ADULT, ${pax.kids} CHILD)</span></div>
-        <div class="passport-field"><strong>MEAL PREF:</strong> <span>${guestData.meal}</span></div>
+        <div class="passport-field"><strong>MEAL PREFERENCE:</strong> <span>${guestData.meal === 'Veg' ? 'Vegetarian' :
+                                                                              guestData.meal === 'Non-Veg' ? 'Non-Vegetarian' :
+                                                                              guestData.meal}</span></div>
         <div class="passport-field"><strong>REMARKS:</strong> <span>${guestData.dietary}</span></div>
         <div class="passport-field"><strong>PARKING:</strong> <span>${guestData.parking ? "ISSUED" : "NONE"}</span></div>
         <div class="passport-field"><strong>STAY:</strong> <span>${guestData.accommodation ? "REQUESTED" : "NONE"}</span></div>
-        <div style="margin-top: 6px; font-family: monospace; font-size: 9px; letter-spacing: 1px; color: #555;">${passCode}</div>
+        <div style="margin-top: 10px; font-family: 'Courier New', Courier, monospace; font-size: 11px; font-weight: bold; letter-spacing: 1.2px; color: #444; line-height: 1.3; word-break: break-all; text-align: justify;">
+            ${mrzLine1}<br>${mrzLine2}
+        </div>
     `;
 }
 
@@ -217,7 +231,6 @@ function submitAllData() {
     const btn = document.getElementById('btnFinalSubmit');
     const hint = document.getElementById('submitHint');
     
-    // Stamp animation
     gsap.fromTo(btn, { scale: 1.5, opacity: 0.5 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.3, ease: "back.out" });
     btn.style.background = "#27ae60";
     btn.style.color = "white";
@@ -227,35 +240,65 @@ function submitAllData() {
     
     hint.innerText = "Thank you! Your attendance is confirmed.";
 
-    // Reveal calendar buttons
     const calendarSection = document.getElementById('postSubmitActions');
     calendarSection.classList.remove('hidden');
     gsap.fromTo(calendarSection, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.5 });
 
-    // REVEAL SURPRISE SECTION FOR RUI MEI
     const surpriseSec = document.getElementById('section-surprise');
     surpriseSec.classList.remove('hidden');
     ScrollTrigger.refresh();
 
-    // Auto-scroll down to the surprise section after a brief pause
     setTimeout(() => {
         gsap.to(window, { scrollTo: "#section-surprise", duration: 1.5, ease: "power2.inOut" });
-        // Pulse the gift box to draw attention to it
         document.getElementById('giftBox').classList.add('wiggle');
     }, 2000);
 }
 
-// Interactive Gift Box Logic
+// Updated Multi-Tier Staggered Reveal
 function openGift() {
     const box = document.getElementById('giftBox');
     box.classList.remove('wiggle');
-    box.onclick = null; // Disable clicking again
+    box.onclick = null; 
 
     gsap.to(box, { scale: 1.3, rotation: 15, yoyo: true, repeat: 3, duration: 0.1, onComplete: () => {
-        box.innerText = "💝";
+        // Hide the gift box entirely
+        box.style.display = 'none';
+        document.getElementById('giftHint').style.display = 'none';
+        
         const msgContainer = document.getElementById('surpriseMessage');
         msgContainer.classList.remove('hidden');
-        gsap.fromTo(msgContainer, { opacity: 0, scale: 0.8, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 1, ease: "back.out(1.5)" });
+        
+        // 1. Reveal central text
+        gsap.fromTo(msgContainer, { opacity: 0, scale: 0.8, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "back.out(1.5)" });
+        
+        // 2. Reveal ambient background layer (Cow, Mouse, House, Poster)
+        gsap.to(".floating-ambient-layer .surprise-photo", {
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            delay: 0.3,
+            ease: "power2.out"
+        });
+
+        // 3. Stagger the tiny scattered Yippee Cats
+        gsap.to(".tiny-cat", {
+            opacity: 1,
+            scale: 1,
+            duration: 0.5,
+            stagger: 0.1,
+            delay: 0.6,
+            ease: "back.out(1.5)"
+        });
+
+        // 4. Reveal the scaled up central grid (Items 5, 6, 7)
+        gsap.to(".photo-center", {
+            opacity: 1,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.2,
+            delay: 0.8,
+            ease: "back.out(1.2)"
+        });
     }});
 }
 

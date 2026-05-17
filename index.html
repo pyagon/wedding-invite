@@ -83,7 +83,7 @@
 
         <div id="reject-message" class="hidden">
             <div class="content-box">
-                <h2 style="color: #2c3e50;">No worries!</h2>
+                <h2 style="color: #2c3e50;">No worries, <span id="rejectName"></span>!</h2>
                 <p>We'll miss you at the terminal, but let's catch up another time!</p>
                 <button onclick="location.reload()" class="btn-primary" style="margin-top: 20px;">Go Back</button>
             </div>
@@ -104,19 +104,19 @@
                 <div class="speech-bubble glass-effect">
                     "Welcome Aboard! What is your Meal Preference for the Wedding Lunch?"
                 </div>
-                <div class="crew-avatar">👩‍✈️</div>
+                <img src="img/stewardess.png" class="crew-avatar" alt="Stewardess">
                 
                 <div class="plates-container" id="platesWrapper">
                     <div class="plate" id="mealNonVeg" onclick="handleMealSelection('Non-Veg')">
                         <div class="plate-inner">
-                            <span class="emoji-target" style="font-size: 45px; display: block; margin-bottom: 5px;">🥩</span>
-                            <span class="plate-label" style="font-size: 14px; font-weight: bold;">Non-Veg</span>
+                            <img src="img/bento-nonveg.png" class="emoji-target" alt="Non-Veg">
+                            <span class="plate-label">Non-Vegetarian</span>
                         </div>
                     </div>
                     <div class="plate" id="mealVeg" onclick="handleMealSelection('Veg')">
                         <div class="plate-inner">
-                            <span class="emoji-target" style="font-size: 45px; display: block; margin-bottom: 5px;">🥗</span>
-                            <span class="plate-label" style="font-size: 14px; font-weight: bold;">Vegetarian</span>
+                            <img src="img/bento-veg.png" class="emoji-target" alt="Vegetarian">
+                            <span class="plate-label">Vegetarian</span>
                         </div>
                     </div>
                 </div>
@@ -158,7 +158,7 @@
         <section class="scene theme-passport" id="section-summary">
             <div class="summary-card animate-in">
                 <div class="stamp">CLEARED</div>
-                <h2 class="passport-header">OFFICIAL PASSPORT</h2>
+                <h2 class="passport-header">PASSPORT</h2>
                 
                 <div id="finalSummary" class="final-details"></div>
                 
@@ -181,19 +181,106 @@
         </section>
 
         <section class="scene theme-surprise hidden" id="section-surprise">
+            <div class="floating-ambient-layer">
+                <div class="photo-group group-cow-mouse1">
+                    <img src="img/side-cow.png" alt="Memory 1" class="surprise-photo photo-cow">
+                    <img src="img/side-mouse.png" alt="Memory 2" class="surprise-photo photo-mouse">
+                </div>
+
+                <div class="photo-group group-cow-mouse2">
+                    <img src="img/side-cow.png" alt="Memory 1" class="surprise-photo photo-cow">
+                    <img src="img/side-mouse.png" alt="Memory 2" class="surprise-photo photo-mouse">
+                </div>
+
+                <div class="photo-group group-home1">
+                    <img src="img/side-welcome home poster.webp" alt="Memory 3" class="surprise-photo photo-poster">
+                    <img src="img/side-newhome-1.jpg" alt="Memory 4" class="surprise-photo photo-newhome">
+                </div>
+
+
+                <div class="photo-group group-home2">
+                    <img src="img/side-welcome home poster.webp" alt="Memory 3" class="surprise-photo photo-poster">
+                    <img src="img/side-newhome-1.jpg" alt="Memory 4" class="surprise-photo photo-newhome">
+                </div>
+                
+
+                <div class="breakfast_side1">
+                    <img src="img/side-breakfast.jpg" alt="Memory 1" class="surprise-photo side-breakfast">
+                </div>
+
+
+                <div class="anni-picnic">
+                    <img src="img/side-0S General -Celebration the food.jpg" alt="Memory 1" class="surprise-photo side-anni-picnic">
+                </div>
+
+                <div class="hightea">
+                    <img src="img/side-1M Adventure - Violet Oon.jpg" alt="Memory 1" class="surprise-photo side-hightea">
+                </div>
+
+
+                <div class="photo-group group-home2">
+                    <img src="img/side-welcome home poster.webp" alt="Memory 3" class="surprise-photo photo-poster">
+                    <img src="img/side-newhome-1.jpg" alt="Memory 4" class="surprise-photo photo-newhome">
+                </div>
+
+
+
+
+
+                
+
+                <div class="cat-army-container">
+                    <div class="tiny-cat cat-pos-1"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="200%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-2"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-3"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="200%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-4"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-5"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-6"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="200%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-7"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-8"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-9"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="200%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-10"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-11"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-12"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="300%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-13"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-14"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="200%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-15"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat cat-pos-16"><div class="tenor-gif-embed" data-postid="6540808372197226742" data-share-method="host" data-aspect-ratio="1" data-width="100%"><a href="https://tenor.com/view/yippee-cat-kitty-gif-6540808372197226742">Yippee Cat Kitty GIF</a></div></div>
+                    <div class="tiny-cat fortune-cat-cute"><div class="tenor-gif-embed" data-postid="22333709" data-share-method="host" data-aspect-ratio="1" data-width="300%"><a href="https://tenor.com/view/huat-cny-chinese-new-year-lucky-cat-fortune-cat-gif-22333709">Huat Cny Sticker</a></div></div>
+                </div>
+            </div>
+
+            
+
+
             <div class="surprise-content">
                 <div class="interactive-gift" id="giftBox" onclick="openGift()">🎁</div>
                 <p id="giftHint" style="color: #666; font-size: 14px; margin-top: 10px;">Tap to open...</p>
                 
                 <div class="surprise-text-container hidden" id="surpriseMessage">
                     <h2 class="romantic-text">Happy 7th Anniversary,<br>Rui Mei! ❤️</h2>
-                    <p class="romantic-subtext">Look up... I have something for you.</p>
+                    
+                    
+                    <div class="center-memory-grid">
+                        <img src="img/center-walking-1.jpg" alt="Memory 5" class="surprise-photo photo-center">
+                        <img src="img/center-walking-2.jpg" alt="Memory 7" class="surprise-photo photo-center">
+                        <img src="img/center-Seaside-2.jpg" alt="Jeju Seaside" class="surprise-photo photo-center">
+                        <img src="img/center-breakfast.jpeg" alt="Pai Breakfast" class="surprise-photo photo-center">
+                        <!-- <img src="img/center-2M Trips - Pai NightMarket.jpg" alt="Pai Night Walk" class="surprise-photo photo-center"> -->
+                        <img src="img/center-2M Trips - Doi Suthap v1.jpg" alt="TH Hike" class="surprise-photo photo-center">
+                        <img src="img/center-2B Trips - 2019 Chiang Mai Mango.jpg" alt="LalaMango" class="surprise-photo photo-center">                                            
+                        <img src="img/center-whosetheboss-1.jpg" alt="boss" class="surprise-photo photo-center">
+                    
+                    </div>
+
+                    <p class="romantic-subtext" style="padding-top: 100px;">Look up, I have something for you.</p>
                 </div>
             </div>
         </section>
 
     </main>
 
+    <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>

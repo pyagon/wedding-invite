@@ -26,16 +26,16 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .google-cal { background: #4285F4; color: white; }
 .apple-cal { background: #000000; color: white; }
 
-/* PROGRESS BAR (Smooth Transition) */
+/* PROGRESS BAR */
 .progress-container {
     position: fixed; top: 0; width: 100%; height: 70px;
     background: rgba(255, 255, 255, 0.95); z-index: 1000;
     display: none; border-bottom: 2px solid #3498db;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 }
-.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #87ceeb, #3498db); position: relative; transition: width 0.15s ease-out; }
-.plane-indicator { position: absolute; right: -15px; top: 15px; height: 40px; width: auto; transition: opacity 0.3s ease; }
-.destination-icon { position: absolute; right: 10px; top: 5px; height: 60px; width: auto; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #87ceeb, #68b8ec); position: relative; transition: width 0.15s ease-out; }
+.plane-indicator { position: absolute; right: -15px; top: -2px; height: 80px; width: auto; transition: opacity 0.3s ease; }
+.destination-icon { position: absolute; right: 10px; top: -4px; height: 80px; width: auto; }
 
 /* SCENES */
 .scene { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 40px 20px; position: relative; overflow: hidden; }
@@ -43,9 +43,9 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .cloud { width: 180px; height: 50px; background: #fff; border-radius: 100px; position: absolute; opacity: 0.6; }
 .cloud:after { content:''; width:80px; height:80px; background:#fff; position:absolute; top:-40px; left:30px; border-radius:50%; }
 
-/* CABIN THEME & PLANE WINDOWS (Mobile Fix) */
+/* CABIN THEME & PLANE WINDOWS */
 .theme-cabin { background: linear-gradient(to bottom, #ecf0f1, #bdc3c7); }
-.windows-container { position: absolute; top: 15%; width: 100%; display: flex; justify-content: space-around; padding: 0 5%; opacity: 0.8; overflow: hidden; }
+.windows-container { position: absolute; top: 8%; width: 100%; display: flex; justify-content: space-around; padding: 0 5%; opacity: 0.8; overflow: hidden; }
 .airplane-window {
     width: 60px; height: 90px; background: #87ceeb;
     border: 8px solid #ffffff; border-radius: 30px;
@@ -53,6 +53,23 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
     position: relative; overflow: hidden; display: block;
 }
 @media(min-width: 768px) { .airplane-window { width: 140px; height: 210px; border-width: 20px; border-radius: 70px; } }
+
+/* ANIMATED WINDOW CLOUDS */
+.window-sky {
+    position: absolute; top: 0; left: 0; width: 300%; height: 100%;
+    background: url('img/clouds-window.png') repeat-x center center;
+    background-size: cover;
+    animation: moveClouds 20s linear infinite;
+}
+@keyframes moveClouds {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* IMAGE PLACEHOLDER SIZES */
+.crew-avatar { height: 75px; width: auto; object-fit: contain; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); }
+.emoji-target { height: 45px; width: auto; object-fit: contain; display: block; margin: 0 auto 5px auto; }
+.plate-label { font-size: 14px; font-weight: bold; text-align: center; display: block; }
 
 /* IMMIGRATION THEME */
 .theme-immigration { background: linear-gradient(135deg, #e0eaf5 0%, #b8c6db 100%); }
@@ -64,13 +81,13 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .form-body { padding: 30px 25px; }
 .form-label { font-weight: 800; font-size: 13px; color: #7f8c8d; border-bottom: 2px solid #ddd; padding-bottom: 5px; margin-bottom: 10px; }
 
-/* PASSPORT THEME (Ultra-Compressed height) */
+/* PASSPORT THEME */
 .theme-passport { background: #1e272e; } 
 .summary-card {
     background: #fdfbf7; border-radius: 6px 16px 16px 6px;
     box-shadow: -15px 0 25px rgba(0,0,0,0.15) inset, 0 15px 30px rgba(0,0,0,0.4);
     border-left: 20px solid #192a56; 
-    padding: 15px; /* Extremely tight padding */
+    padding: 15px; 
     position: relative; width: 100%; max-width: 420px; z-index: 5;
 }
 .stamp {
@@ -82,17 +99,18 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 }
 .passport-header { font-family: Arial, sans-serif; text-transform: uppercase; margin-bottom: 8px; border-bottom: 2px solid #192a56; padding-bottom: 4px; color: #192a56; font-size: 14px; font-weight: 800; }
 .passport-field {
-    display: flex; align-items: flex-start; font-family: 'Courier New', Courier, monospace; 
-    font-size: 10px; /* Reduced for ultra fit */
-    color: #2c3e50; margin-bottom: 4px; /* Ultra tight lines */
+    display: flex; align-items: center; 
+    font-family: 'Courier New', Courier, monospace; 
+    font-size: 15px; 
+    color: #2c3e50; margin-bottom: 4px; 
     text-transform: uppercase; line-height: 1.1;
 }
-.passport-field strong { color: #7f8c8d; width: 90px; flex-shrink: 0; }
+.passport-field strong { color: #7f8c8d; width: 120px; flex-shrink: 0; }
 .passport-field span { flex-grow: 1; }
 
-/* FINAL SUBMIT STAMP (Compressed) */
+/* FINAL SUBMIT STAMP */
 .final-action-zone { text-align: center; margin: 8px 0 5px 0; }
-#submitHint { font-size: 10px; color: #7f8c8d; margin-top: 4px; font-style: italic; }
+#submitHint { font-size: 13px; color: #7f8c8d; margin-top: 4px; font-style: italic; }
 .btn-stamp {
     background: transparent; border: 3px double #c0392b; color: #c0392b;
     padding: 5px; border-radius: 50%; width: 75px; height: 75px;
@@ -103,16 +121,161 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .btn-stamp:hover { transform: scale(1.05) rotate(-15deg); }
 .btn-stamp:active { transform: scale(0.95) rotate(0deg); color: #e74c3c; border-color: #e74c3c; }
 
-/* SURPRISE THEME */
-.theme-surprise { background: linear-gradient(135deg, #fff0f5 0%, #ffd1dc 100%); }
-.surprise-content { text-align: center; z-index: 10; }
-.interactive-gift { font-size: 100px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+/* =======================================================
+   SURPRISE THEME & GALLERY - COMPLETELY RESTRUCTURED 
+   ======================================================= */
+.theme-surprise { 
+    background: linear-gradient(135deg, #fff0f5 0%, #ffd1dc 100%); 
+    position: relative;
+    overflow: hidden; /* Keeps background items strictly within this section */
+}
+
+/* 1. The full-screen background layer for scattered items */
+.floating-ambient-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Crucial: Lets clicks pass through to the gift box! */
+    z-index: 1;
+}
+
+/* Strip all frames and backgrounds from scattered photos */
+.floating-ambient-layer .surprise-photo {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    position: absolute;
+    opacity: 0; /* Handled by GSAP on open */
+}
+
+/* Position Group 1 & 2 (Cow & Mouse) */
+
+.photo-cow { width: 180px; height: auto; top: 0; left: 0; z-index: 2; transform: rotate(-8deg); }
+.photo-mouse { width: 60px; height: auto; top: 80px; left: 100px; z-index: 3; transform: rotate(12deg); }
+.side-breakfast { width: 200px; height: auto; top: 0; left: 0; z-index: 2; transform: rotate(-8deg); }
+.side-anni-picnic { width: 300px; height: auto; top: 0; left: 0; z-index: 2; transform: rotate(-8deg); }
+.side-hightea { width: 250px; height: auto; top: 0; left: 0; z-index: 2; transform: rotate(-8deg); }
+
+
+
+
+.cat-pos-1 { top: 2%; left: 80%; }
+.group-cow-mouse1 { position: absolute; top: 5%; left: 20%; width: 150px; height: 150px; }
+.cat-pos-2 { top: 12%; left: 70%; }
+.cat-pos-3 { top: 18%; left: 10%; }
+.cat-pos-4 { top: 20%; left: 25%; }
+.breakfast_side1 { position: absolute; top: 20%; left: 75%; height: 30px; width: auto; z-index: 3;}
+.cat-pos-5 { top: 30%; left: 25%; }
+.cat-pos-6 { top: 33%; left: 75%; }
+.cat-pos-7 { top: 40%; left: 70%; }
+.group-home1 { position: absolute; top: 40%; right: 75%; width: 160px; height: 160px; }
+.anni-picnic { position: absolute; top: 60%; left: 70%; width: 20px; height: 20px; z-index: 3;}
+.group-home2 { position: absolute; top: 70%; right: 80%; width: 160px; height: 160px; }
+.group-cow-mouse2 { position: absolute; top: 70%; left: 70%; width: 150px; height: 150px; }
+.cat-pos-8 { top: 85%; left: 10%; }
+.cat-pos-9 { top: 85%; left: 20%; }
+/* .cat-pos-10 { top: 85%; left: 30%; } */
+/* .cat-pos-11 { top: 90%; left: 10%; } */
+.cat-pos-12 { top: 90%; left: 20%; }
+/* .cat-pos-13 { top: 90%; left: 30%; } */
+
+.cat-pos-14 { top: 95%; left: 10%; }
+.cat-pos-15 { top: 96.5%; left: 22%; }
+.cat-pos-16 { top: 96%; left: 27%; }
+.hightea { position: absolute; top: 85%; left: 75%; width: 20px; height: 20px; z-index: 3;}
+.fortune-cat-cute { top: 48%; left: 17%; }
+
+
+
+
+
+
+/* Position Group 3 & 4 (Poster & New Home) */
+
+
+/* --- 1. POSTER REFINEMENT --- */
+.photo-poster {
+    width: 300px; /* Increased size */
+    height: 300px;
+    z-index: 2;
+    clip-path: inset(32px 66px 32px 66px);
+    /* This magic property removes the white background assuming your main background is light! */
+    /* mix-blend-mode: multiply; */
+     ;
+}
+.photo-newhome { width: 140px; height: auto; top: 40px; right: 50px; z-index: 3; transform: rotate(-5deg); border-radius: 4px !important; }
+
+/* Tiny Yippee Cats */
+/* --- 2. CAT ARMY POSITIONS --- */
+.tiny-cat {
+    position: absolute;
+    width: 70px; /* Sized perfectly for background chaos */
+    height: auto;
+    opacity: 0; /* Hidden initially, GSAP will handle showing them */
+    transform: scale(0);
+    z-index: 1;
+    pointer-events: none;
+}
+/* Scatter them around the edges of the screen */
+
+
+
+
+
+
+
+
+
+
+/* 2. The centered content (Text + Central Grid) */
+.surprise-content { 
+    text-align: center; 
+    z-index: 10; 
+    width: 100%; 
+    max-width: 450px; 
+    position: relative; /* Keeps it above ambient layer */
+}
+
+.interactive-gift { font-size: 100px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); position: relative; z-index: 20; }
 .interactive-gift:hover { transform: scale(1.1); }
 @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
 .wiggle { animation: wiggle 0.5s ease-in-out infinite; }
-.surprise-text-container { margin-top: 20px; background: rgba(255,255,255,0.8); padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(255,105,180,0.2); }
-.romantic-text { font-family: 'Georgia', serif; color: #d63031; font-size: 26px; line-height: 1.4; margin-bottom: 10px; }
-.romantic-subtext { font-style: italic; color: #555; font-size: 16px; }
+.surprise-text-container { margin-top: 20px; background: rgba(255,255,255,0.9); padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(255,105,180,0.2); }
+.romantic-text { font-family: 'Georgia', serif; color: #d63031; font-size: 24px; line-height: 1.4; margin-bottom: 5px; }
+.romantic-subtext { font-style: italic; color: #555; font-size: 30px; }
+
+/* The layout for items 5, 6, 7 */
+.center-memory-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px; /* Spacing between the photos */
+    flex-wrap: wrap; /* Allows them to stack nicely on smaller mobile screens */
+    margin-top: 30px;
+    z-index: 10;
+    position: relative;
+}
+.photo-center {
+    width: 500px; /* Matched to roughly the newhome-1.jpg size */
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0; /* For GSAP to reveal */
+    transform: scale(0.8);
+}
+
+/* .photo-center:nth-child(1) { transform: rotate(-3deg); }
+.photo-center:nth-child(2) { transform: rotate(2deg) translateY(10px); }
+.photo-center:nth-child(3) { transform: rotate(-2deg); } */
+
+.photo-center:hover {
+    transform: scale(1.05) rotate(0deg);
+    transition: transform 0.3s ease;
+    z-index: 15;
+}
 
 /* ENVELOPE & KIOSK */
 .envelope-wrapper { perspective: 1200px; z-index: 10; }
@@ -138,11 +301,11 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 .btn-kiosk { margin-bottom: 40px; position: relative; z-index: 15; } 
 
 .printer-area { position: relative; height: 120px; overflow: hidden; margin-top: -30px; border-radius: 0 0 10px 10px;}
-.printer-base { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 70%; height: 25px; background: #95a5a6; border-radius: 0 0 10px 10px; z-index: 10; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2); }
-.printer-slot { width: 80%; height: 6px; background: #2c3e50; margin: 4px auto 0 auto; border-radius: 4px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); }
-#physicalTicketOutput { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.printer-base { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 70%; height: 25px; background: #95a5a6; border-radius: 0 0 10px 10px; z-index: 10; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2); }
+.printer-slot { width: 80%; height: 4px; background: #2c3e50; margin: 4px auto 0 auto; border-radius: 4px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); }
+#physicalTicketOutput { position: absolute; top: -50px; left: 0; width: 100%; height: 50%; pointer-events: none; }
 .printed-ticket { 
-    position: absolute; top: -150px; left: 50%; transform: translateX(-50%); 
+    position: absolute; top: 30px; left: 50%; transform: translateX(-50%); 
     width: 80%; background: #fff; border: 1px solid #ccc; border-bottom: 3px dashed #bdc3c7; 
     border-radius: 0 0 8px 8px; padding: 15px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 5; 
 }
@@ -154,7 +317,6 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
     border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
     padding: 20px; border-radius: 20px; margin-bottom: 20px; font-style: italic; color: #333; font-size: 14px;
 }
-.crew-avatar { font-size: 70px; margin-bottom: 10px; display: block; text-align: center; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); } 
 
 .plates-container { display: flex; justify-content: center; gap: 20px; position: relative; height: 150px;}
 .plate { 
@@ -190,6 +352,6 @@ body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #eef7ff; ov
 @media (max-width: 450px) {
     .envelope { width: 310px; height: 480px; }
     .plate { width: 110px; height: 110px; }
-    .passport-field { flex-direction: column; margin-bottom: 4px; }
-    .passport-field strong { width: 100%; margin-bottom: 1px; }
+    .passport-field { flex-direction: row; margin-bottom: 4px; }
+    .passport-field strong { width: 105px; margin-bottom: 0; }
 }
