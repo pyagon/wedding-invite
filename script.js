@@ -255,51 +255,72 @@ function submitAllData() {
 }
 
 // Updated Multi-Tier Staggered Reveal
+// Interactive Gift Box Logic
 function openGift() {
     const box = document.getElementById('giftBox');
     box.classList.remove('wiggle');
-    box.onclick = null; 
+    box.onclick = null; // Disable clicking again
 
-    gsap.to(box, { scale: 1.3, rotation: 15, yoyo: true, repeat: 3, duration: 0.1, onComplete: () => {
-        // Hide the gift box entirely
-        box.style.display = 'none';
-        document.getElementById('giftHint').style.display = 'none';
-        
-        const msgContainer = document.getElementById('surpriseMessage');
-        msgContainer.classList.remove('hidden');
-        
-        // 1. Reveal central text
-        gsap.fromTo(msgContainer, { opacity: 0, scale: 0.8, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "back.out(1.5)" });
-        
-        // 2. Reveal ambient background layer (Cow, Mouse, House, Poster)
-        gsap.to(".floating-ambient-layer .surprise-photo", {
-            opacity: 1,
-            duration: 0.8,
-            stagger: 0.15,
-            delay: 0.3,
-            ease: "power2.out"
+    // ─── PLAY SURPRISE MUSIC INSTANTLY ON TAP ──────────────────────
+    const audio = document.getElementById('surpriseAudio');
+    if (audio) {
+        // Set volume if needed (0.0 to 1.0) -> e.g., audio.volume = 0.7;
+        audio.play().catch(error => {
+            console.log("Audio playback was prevented or failed:", error);
         });
+    }
+    // ───────────────────────────────────────────────────────────────
 
-        // 3. Stagger the tiny scattered Yippee Cats
-        gsap.to(".tiny-cat", {
-            opacity: 1,
-            scale: 1,
-            duration: 0.5,
-            stagger: 0.1,
-            delay: 0.6,
-            ease: "back.out(1.5)"
-        });
+    // Gift opening shake and box expansion animation
+    gsap.to(box, { 
+        scale: 1.3, 
+        rotation: 15, 
+        yoyo: true, 
+        repeat: 3, 
+        duration: 0.1, 
+        onComplete: () => {
+            // Hide the gift box entirely to make room for photos
+            box.style.display = 'none';
+            
+            const msgContainer = document.getElementById('surpriseMessage');
+            msgContainer.classList.remove('hidden');
+            
+            // 1. Bring in the romantic text header
+            gsap.fromTo(msgContainer, 
+                { opacity: 0, scale: 0.8, y: 20 }, 
+                { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: "back.out(1.5)" }
+            );
+            
+            // 2. Stagger ambient background layer photos (Cow, Mouse, House, Poster)
+            gsap.to(".floating-ambient-layer .surprise-photo", {
+                opacity: 1,
+                duration: 0.8,
+                stagger: 0.15,
+                delay: 0.3,
+                ease: "power2.out"
+            });
 
-        // 4. Reveal the scaled up central grid (Items 5, 6, 7)
-        gsap.to(".photo-center", {
-            opacity: 1,
-            scale: 1,
-            duration: 0.6,
-            stagger: 0.2,
-            delay: 0.8,
-            ease: "back.out(1.2)"
-        });
-    }});
+            // 3. Stagger the tiny scattered Yippee Cats
+            gsap.to(".tiny-cat", {
+                opacity: 1,
+                scale: 1,
+                duration: 0.5,
+                stagger: 0.1,
+                delay: 0.6,
+                ease: "back.out(1.5)"
+            });
+
+            // 4. Reveal the scaled up central photo grid (Walking & Whosetheboss images)
+            gsap.to(".photo-center", {
+                opacity: 1,
+                scale: 1,
+                duration: 0.6,
+                stagger: 0.2,
+                delay: 0.8,
+                ease: "back.out(1.2)"
+            });
+        }
+    });
 }
 
 function addToGoogle() {
