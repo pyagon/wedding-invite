@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitation | Pang Yong & Rui Mei</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Top-Level Passenger Avatar Studio Modal (outside 3D envelope so it never clips) -->
+    <div class="avatar-modal-backdrop hidden" id="avatarModalBackdrop" onclick="closeAvatarModalOnBackdrop(event)">
+        <div class="avatar-modal-card" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+            <div class="avatar-modal-header">
+                <div>
+                    <span class="avatar-modal-tag">PASSENGER AVATAR STUDIO</span>
+                    <h3 id="avatarModalTitle">Choose Your Avatar</h3>
+                </div>
+                <div class="avatar-modal-actions">
+                    <button type="button" class="btn-randomize-avatar" onclick="randomizeModalAvatar()">🎲 Randomize</button>
+                    <button type="button" class="btn-close-modal" onclick="closeAvatarModal()">✕ Done</button>
+                </div>
+            </div>
+
+            <div class="avatar-modal-preview">
+                <span class="preview-emoji" id="modalPreviewEmoji">👨</span>
+                <div>
+                    <div class="preview-guest-name" id="modalPreviewName">PASSENGER 1</div>
+                    <div class="preview-hint">Pick from Default Cute Crew, Guy & Girl, or all 12 Zodiac animals</div>
+                </div>
+            </div>
+
+            <div class="avatar-modal-body" id="avatarModalBody"></div>
+        </div>
+    </div>
+
+    <div class="clouds-container" id="clouds"></div>
+
+    <div class="progress-container" id="globalProgress">
+        <div class="progress-bar" id="progressBar">
+            <div class="plane-indicator-wrap" id="planeIndicatorWrap">
+                <div class="plane-avatar-cluster" id="planeAvatarCluster">
+                    <span class="plane-passenger-badge" id="planeAvatarBadge">👨</span>
+                </div>
+                <img src="img/plane.png" class="plane-indicator" alt="Plane">
+            </div>
+        </div>
+        <img src="img/changi.png" class="destination-icon" alt="Changi Airport Destination">
+    </div>
+
+    <!-- GATE: 3D Invitation Envelope & Self-Service Check-In Kiosk -->
+    <section id="rsvp-gate" class="scene">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelope">
+
+                <!-- Front: Invitation Envelope -->
+                <div class="envelope-side envelope-front">
+                    <div class="air-mail-border"></div>
+                    <div class="envelope-content">
+                        <h2>You are invited</h2>
+                        <p class="subtitle">Pang Yong & Rui Mei's Wedding Lunch</p>
+                        <p class="date-stamp">June 5, 2027</p>
+                        <div class="time-stamp">
+                            <p><strong>Reception:</strong> 12:00 PM</p>
+                            <p><strong>Wedding Lunch:</strong> 12:30 PM</p>
+                        </div>
+
+                        <div class="input-gate-group" style="margin-top: 20px;">
+                            <input type="text" id="guestName" placeholder="Enter Your Name" autocomplete="off" required>
+                            <button id="btnOpenEnvelope" class="btn-primary" style="margin-top: 15px;">Accept Invitation</button>
+                            <button id="btnReject" class="btn-text">I can't make it</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Back: Self-Service Check-In Kiosk -->
+                <div class="envelope-side envelope-back kiosk-screen">
+                    <div class="selection-header kiosk-header">
+                        <span class="pulse-dot" id="kioskIndicator"></span>
+                        <h3>Self-Service Check-In</h3>
+                        <p style="font-size: 12px; color: #64748b;">Tap an avatar to customize & enter guest names</p>
+                    </div>
+
+                    <div class="counter-grid">
+                        <div class="pax-type kiosk-panel">
+                            <span>Adults</span>
+                            <div class="stepper">
+                                <button type="button" onclick="updatePax('adult', -1)">-</button>
+                                <span id="adultCount">1</span>
+                                <button type="button" onclick="updatePax('adult', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="pax-type kiosk-panel">
+                            <span>Kids</span>
+                            <div class="stepper">
+                                <button type="button" onclick="updatePax('kids', -1)">-</button>
+                                <span id="kidsCount">0</span>
+                                <button type="button" onclick="updatePax('kids', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Editable Passenger List with Avatar Studio Trigger -->
+                    <div id="passStackContainer" class="kiosk-ticket-slot"></div>
+
+                    <button id="btnConfirmCheckIn" class="btn-primary btn-kiosk">Issue Boarding Pass</button>
+
+                    <!-- Fixed Unclipped Ticket Printer -->
+                    <div class="printer-area">
+                        <div class="printer-base">
+                            <div class="printer-slot"></div>
+                        </div>
+                        <div id="physicalTicketOutput"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meaningful Decline Message -->
+        <div id="reject-message" class="hidden">
+            <div class="content-box">
+                <div style="font-size: 36px; margin-bottom: 10px;">✈️💌</div>
+                <h2 style="color: #1e293b; margin-bottom: 12px;">We'll miss you, <span id="rejectName"></span>!</h2>
+                <p style="color: #475569; line-height: 1.6; font-size: 15px;">
+                    We're sorry our flight paths won't cross on June 5, 2027, as we celebrate this next chapter. Thank you for being part of our journey—let's catch up over coffee or a meal soon!
+                </p>
+                <button onclick="location.reload()" class="btn-primary" style="margin-top: 24px;">Go Back</button>
+            </div>
+        </div>
+    </section>
+
+    <main id="main-content" class="hidden">
+
+        <!-- TRANSITION 1: Extended Sticky Takeoff Sequence with Action Lines -->
+        <div class="scrolling-transition takeoff-transition" id="trans1">
+            <div class="takeoff-sticky">
+                <div class="speed-lines-container" id="takeoffLines"></div>
+                <div class="takeoff-hud">
+                    <div class="takeoff-plane-icon">
+                        🛫
+                        <span class="hud-avatar-crew" id="takeoffAvatarGroup">
+                            <span class="hud-avatar-pill" id="takeoffAvatarBadge">👨</span>
+                        </span>
+                    </div>
+                    <p class="transition-label takeoff-text">PREPARING FOR TAKEOFF</p>
+                    <p class="takeoff-subtext" id="takeoffPassengerSubtext">CLIMBING TO CRUISING ALTITUDE...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 1: Aircraft Cabin -->
+        <section class="flight-stage scene-cabin" id="stage-catering">
+
+            <!-- Cabin Dimming Overlay with Food Coma Thought Bubble (Covers Progress Bar Too) -->
+            <div class="cabin-nap-overlay hidden" id="cabinNapOverlay">
+                <div class="nap-content">
+                    <div class="food-coma-bubble" id="foodComaBubble">
+                        💭 <span id="napAvatarBadge">👨</span> "Whoa... feeling that post-meal food coma..."
+                    </div>
+                    <div class="nap-moon">🌙</div>
+                    <h3>Cabin Lights Dimmed</h3>
+                    <p id="napPassengerLine">Passengers drifting off for a quick power nap...</p>
+                    <div class="nap-passenger-bubbles" id="napPassengerBubbles"></div>
+                    <div class="zzz-container">
+                        <span>Z</span><span>z</span><span>z</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="windows-container">
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+                <div class="airplane-window"><div class="window-sky"></div></div>
+            </div>
+
+            <!-- PHASE 1A: Female Stewardess + Per-Passenger Meal Selection + Napkin -->
+            <div class="stewardess-interaction animate-in" id="mealServicePhase">
+                <div class="speech-bubble glass-effect" id="stewardessSpeech">
+                    "Welcome Aboard! Please select a meal preference for each passenger."
+                </div>
+                <img src="img/stewardess.png" class="crew-avatar" alt="Stewardess">
+
+                <!-- Per-Guest Seat Tabs -->
+                <div class="passenger-seat-tabs" id="passengerMealTabs"></div>
+                <div class="active-guest-banner" id="activeMealGuestLabel">Selecting for: Passenger 1</div>
+
+                <div class="plates-container" id="platesWrapper">
+                    <div id="mealNonVeg" class="plate" onclick="selectMeal('non-veg')">
+                        <div class="plate-inner">
+                            <div class="food-bite-wrapper" id="foodWrapper-non-veg">
+                                <img src="img/bento-nonveg.png" class="emoji-target" alt="Standard Meal">
+                                <div class="bite-mark bite-1"></div>
+                                <div class="bite-mark bite-2"></div>
+                                <div class="bite-mark bite-3"></div>
+                            </div>
+                            <span class="plate-label">Standard</span>
+                        </div>
+                    </div>
+                    <div id="mealVeg" class="plate" onclick="selectMeal('veg')">
+                        <div class="plate-inner">
+                            <div class="food-bite-wrapper" id="foodWrapper-veg">
+                                <img src="img/bento-veg.png" class="emoji-target" alt="Vegetarian Meal">
+                                <div class="bite-mark bite-1"></div>
+                                <div class="bite-mark bite-2"></div>
+                                <div class="bite-mark bite-3"></div>
+                            </div>
+                            <span class="plate-label">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-Guest Dietary Napkin + Confirm Button -->
+                <div class="allergy-napkin" id="allergy-prompt">
+                    <div class="napkin-fold"></div>
+                    <p style="margin-bottom:8px; font-weight: bold; color: #555;" id="napkinGuestTitle">Notes / Allergies:</p>
+                    <textarea id="dietaryNotes" placeholder="Type here for this guest (e.g., No seafood, Nut allergies...)"></textarea>
+                    <div class="meal-nav-actions">
+                        <button type="button" id="btnNextGuestMeal" class="btn-secondary-outline hidden">Next Passenger →</button>
+                        <button type="button" id="btnConfirmMeal" class="btn-primary">Confirm Meals</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 1B: Male Flight Attendant + Arrival & Immigration Card (Post-Nap) -->
+            <div class="stewardess-interaction hidden" id="arrivalCardPhase">
+                <div class="speech-bubble glass-effect">
+                    "Good afternoon! We'll be landing soon. Please fill in your Arrival & Immigration Card before descent."
+                </div>
+                <img src="img/steward.png" class="crew-avatar" alt="Flight Attendant" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%231e3a8a%22/><circle cx=%2250%22 cy=%2238%22 r=%2216%22 fill=%22%23fed7aa%22/><path d=%22M24 88 C24 66, 76 66, 76 88 Z%22 fill=%22%230f172a%22/><polygon points=%2250,64 44,86 50,90 56,86%22 fill=%22%2338bdf8%22/><path d=%22M34 26 Q50 14 66 26 L63 32 Q50 24 37 32 Z%22 fill=%22%230f172a%22/></svg>';">
+
+                <div class="inflight-arrival-card" id="inflightArrivalCard">
+                    <div class="card-header">
+                        <span>🛂 ARRIVAL & IMMIGRATION CARD</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="email-optional-box">
+                            <label for="guestEmail" class="card-label">EMAIL ADDRESS FOR UPDATES & E-INVITE (OPTIONAL)</label>
+                            <input type="email" id="guestEmail" class="email-input" placeholder="you@example.com (optional)" autocomplete="email">
+                        </div>
+
+                        <div class="arrival-pax-strip" id="arrivalCardPaxStrip"></div>
+
+                        <div class="card-info-grid">
+                            <div>
+                                <span class="card-label">DESTINATION</span>
+                                <p class="card-val">Crowne Plaza Changi Airport T3</p>
+                            </div>
+                            <div>
+                                <span class="card-label">HALL / LEVEL</span>
+                                <p class="card-val">Camellia Room, Level 2</p>
+                            </div>
+                            <div>
+                                <span class="card-label">DATE</span>
+                                <p class="card-val">5 June 2027</p>
+                            </div>
+                            <div>
+                                <span class="card-label">TIMING</span>
+                                <p class="card-val">12:30 PM Wedding Lunch</p>
+                            </div>
+                        </div>
+
+                        <hr class="card-divider">
+
+                        <p class="card-label" style="margin-bottom: 10px; display: block;">PARKING & TRANSPORT DECLARATION (REQUIRED):</p>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle-btn transport-btn" data-transport="drive">🚗 Driving (Complimentary Parking Required)</button>
+                            <button type="button" class="toggle-btn transport-btn" data-transport="public">🚌 Not Driving</button>
+                        </div>
+
+                        <div class="motion-notice">
+                            ⚠️ Brief touchdown vibration ahead — guests sensitive to motion can brace for a short bump before taxiing to the gate.
+                        </div>
+
+                        <button type="button" id="btnConfirmInflight" class="btn-primary hidden" style="margin-top: 16px;">Submit Arrival Card & Prepare to Land</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cabin-seats">
+                <div class="seat"></div>
+                <div class="seat"></div>
+                <div class="seat"></div>
+            </div>
+        </section>
+
+        <!-- TRANSITION 2: Runway Touchdown (Sky First Half -> Dark Blue -> Vibration -> Taxi -> Black Road) -->
+        <div class="scrolling-transition runway-touchdown-transition hidden" id="trans2">
+            <div class="touchdown-sticky" id="touchdownSticky">
+                <div class="touchdown-sky-layer" id="touchdownSkyLayer"></div>
+                <div class="runway-lights-left"></div>
+                <div class="runway-lights-right"></div>
+                <div class="runway-centerline"></div>
+
+                <!-- Separate Top-of-Screen Overhead PSU Sign Panel -->
+                <div class="psu-top-bar" id="psuTopBar">
+                    <div class="psu-sign-chip nosmoking-always-on" aria-label="No smoking sign">
+                        <svg class="psu-svg" viewBox="0 0 118 36" role="img" aria-label="No smoking">
+                            <rect x="6" y="15" width="34" height="6" rx="1.5" fill="#fbbf24" />
+                            <path d="M46 15 Q49 11 46 8 Q44 5 47 2" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="72" cy="18" r="10.5" fill="none" stroke="#ef4444" stroke-width="3.2" />
+                            <line x1="65" y1="25" x2="79" y2="11" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" />
+                            <rect x="88" y="15" width="22" height="6" rx="1.5" fill="#fbbf24" />
+                        </svg>
+                    </div>
+
+                    <div class="psu-sign-chip seatbelt-active" id="psuSignHousing" aria-label="Seatbelt sign">
+                        <svg class="psu-svg" viewBox="0 0 132 36" role="img" aria-label="Fasten seatbelt">
+                            <path class="belt-strap" d="M8 23 L29 18 L33 11 L49 8 L53 26 L36 30 L32 25 L10 30 Z" />
+                            <rect x="38" y="13" width="8" height="10" rx="1.5" fill="none" stroke="#1c1917" stroke-width="2.2" />
+                            <path class="belt-arrow" d="M58 17 L76 17 L76 12 L87 19 L76 26 L76 21 L58 21 Z" />
+                            <path class="belt-strap" d="M93 12 L108 9 L111 16 L124 13 L126 21 L112 24 L108 29 L96 31 Z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="touchdown-hud" id="touchdownHud">
+                    <div class="touchdown-plane">
+                        🛬
+                        <span class="hud-avatar-crew" id="touchdownAvatarGroup">
+                            <span class="hud-avatar-pill" id="touchdownAvatarBadge">👨</span>
+                        </span>
+                    </div>
+                    <p class="touchdown-status" id="touchdownStatusText">FINAL APPROACH...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 2: Airport-Style Black Flipboard (with Accessible White/Black Reading Mode Toggle) -->
+        <section class="flight-stage scene-arrivals hidden" id="stage-arrivals-board">
+            <div class="fids-wrapper animate-in">
+                <div class="fids-accessibility-bar">
+                    <button type="button" class="btn-accessible-toggle" id="btnToggleAccessible" aria-pressed="false">
+                        Aa Accessible Reading Mode: OFF
+                    </button>
+                </div>
+
+                <div class="fids-terminal-board" id="fidsBoard">
+
+                    <div class="fids-top-bar">
+                        <h2 class="fids-header">Looking Forward to see you</h2>
+                    </div>
+
+                    <div class="fids-email-row" id="placardEmailRow">
+                        <span class="fids-parking-label">EMAIL (OPTIONAL)</span>
+                        <span class="flap-cell flap-cell-compact flap-cell-email" id="flapEmailInfo">NOT PROVIDED</span>
+                    </div>
+
+                    <div class="fids-passengers-panel">
+                        <div class="fids-board-subbar">
+                            <span>PASSENGER</span>
+                            <span>FOOD CHOICE/NOTES</span>
+                        </div>
+                        <div class="fids-passenger-flips" id="fidsPassengerFlips"></div>
+
+                        <div class="fids-parking-row">
+                            <span class="fids-parking-label">PARKING / ARRIVAL INFO</span>
+                            <span class="flap-cell flap-cell-compact" id="flapParkingInfo">CHECKING...</span>
+                        </div>
+                    </div>
+
+                    <div class="fids-action-bar" id="fidsActionBar">
+                        <button type="button" class="btn-fids-secondary" onclick="editSection('kiosk')">← Edit Info</button>
+                        <button type="button" class="btn-fids-confirm" id="btnFinalConfirm">Confirm</button>
+                    </div>
+                </div>
+
+                <!-- Final Confirmed State: Venue & Calendar Exports -->
+                <div class="destination-arrival-banner hidden" id="finalConfirmedBanner">
+                    <div class="arrival-badge">✅ RSVP CONFIRMED • ARRIVED AT DESTINATION</div>
+                    <div class="confirmed-avatar-row" id="confirmedAvatarRow"></div>
+                    <h2>Looking forward to meeting you!</h2>
+                    <p class="venue-highlight">Crowne Plaza Changi Airport T3 — Camellia Room, Level 2</p>
+                    <p class="venue-sub">75 Airport Boulevard, Singapore 819664</p>
+                    <p class="venue-time"><strong>Saturday, 5 June 2027</strong> • Reception at 12:00 PM | Wedding Lunch at 12:30 PM</p>
+
+                    <div class="calendar-buttons">
+                        <button type="button" class="btn-calendar google-cal" onclick="addToGoogle()">📅 Add to Google Calendar</button>
+                        <button type="button" class="btn-calendar apple-cal" onclick="addToApple()">🍎 Add to Apple Calendar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

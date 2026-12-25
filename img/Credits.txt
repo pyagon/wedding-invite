@@ -1,0 +1,17 @@
+
+
+Steward and Stewardess: 
+	<a href="https://www.flaticon.com/free-icons/steward" title="steward icons">Steward icons created by Magnific - Flaticon</a>
+	<a href="https://www.flaticon.com/free-icons/stewardess" title="stewardess icons">Stewardess icons created by Magnific - Flaticon</a>
+
+Plane:
+	<a href="https://www.flaticon.com/free-icons/plane" title="plane icons">Plane icons created by DinosoftLabs - Flaticon</a>
+
+Changi Airport:
+	<a href="https://www.flaticon.com/free-icons/singapore" title="singapore icons">Singapore icons created by bsd - Flaticon</a>
+
+Bento Veg:
+	<a href="https://www.flaticon.com/free-icons/bento" title="bento icons">Bento icons created by Magnific - Flaticon</a>
+
+Bento Non-Veg:
+	<a href="https://www.flaticon.com/free-icons/bento" title="bento icons">Bento icons created by Magnific - Flaticon</a>
