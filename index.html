@@ -120,9 +120,9 @@
         <div id="reject-message" class="hidden">
             <div class="content-box">
                 <div style="font-size: 36px; margin-bottom: 10px;">✈️💌</div>
-                <h2 style="color: #1e293b; margin-bottom: 12px;">We'll miss you, <span id="rejectName"></span>!</h2>
+                <h2 style="color: #1e293b; margin-bottom: 12px;">We'll miss you, <span id="rejectName"></span></h2>
                 <p style="color: #475569; line-height: 1.6; font-size: 15px;">
-                    We're sorry our flight paths won't cross on June 5, 2027, as we celebrate this next chapter. Thank you for being part of our journey—let's catch up over coffee or a meal soon!
+                    Totally understand if June 5, 2027 doesn't line up. Thank you for cheering us on—we'd love to celebrate with you over a meal in future.
                 </p>
                 <button onclick="location.reload()" class="btn-primary" style="margin-top: 24px;">Go Back</button>
             </div>
@@ -131,7 +131,7 @@
 
     <main id="main-content" class="hidden">
 
-        <!-- TRANSITION 1: Extended Sticky Takeoff Sequence with Action Lines -->
+        <!-- TRANSITION 1: Extended Sticky Takeoff Sequence with Vertical Climb Streaks -->
         <div class="scrolling-transition takeoff-transition" id="trans1">
             <div class="takeoff-sticky">
                 <div class="speed-lines-container" id="takeoffLines"></div>
@@ -151,7 +151,7 @@
         <!-- STAGE 1: Aircraft Cabin -->
         <section class="flight-stage scene-cabin" id="stage-catering">
 
-            <!-- Cabin Dimming Overlay with Food Coma Thought Bubble (Covers Progress Bar Too) -->
+            <!-- Cabin Dimming Overlay with Single Slow Blink Into Darkness -->
             <div class="cabin-nap-overlay hidden" id="cabinNapOverlay">
                 <div class="nap-content">
                     <div class="food-coma-bubble" id="foodComaBubble">
@@ -214,7 +214,7 @@
                 <div class="allergy-napkin" id="allergy-prompt">
                     <div class="napkin-fold"></div>
                     <p style="margin-bottom:8px; font-weight: bold; color: #555;" id="napkinGuestTitle">Notes / Allergies:</p>
-                    <textarea id="dietaryNotes" placeholder="Type here for this guest (e.g., No seafood, Nut allergies...)"></textarea>
+                    <textarea id="dietaryNotes" placeholder="Type here for this guest (e.g., No seafood, Nut allergy...)"></textarea>
                     <div class="meal-nav-actions">
                         <button type="button" id="btnNextGuestMeal" class="btn-secondary-outline hidden">Next Passenger →</button>
                         <button type="button" id="btnConfirmMeal" class="btn-primary">Confirm Meals</button>
@@ -235,8 +235,8 @@
                     </div>
                     <div class="card-body">
                         <div class="email-optional-box">
-                            <label for="guestEmail" class="card-label">EMAIL ADDRESS FOR UPDATES & E-INVITE (OPTIONAL)</label>
-                            <input type="email" id="guestEmail" class="email-input" placeholder="you@example.com (optional)" autocomplete="email">
+                            <label for="guestEmail" class="card-label">EMAIL ADDRESS <span class="card-optional-tag">(Optional)</span></label>
+                            <input type="email" id="guestEmail" class="email-input" placeholder="you@example.com" autocomplete="email">
                         </div>
 
                         <div class="arrival-pax-strip" id="arrivalCardPaxStrip"></div>
@@ -262,14 +262,10 @@
 
                         <hr class="card-divider">
 
-                        <p class="card-label" style="margin-bottom: 10px; display: block;">PARKING & TRANSPORT DECLARATION (REQUIRED):</p>
+                        <p class="card-label" style="margin-bottom: 10px; display: block;">MODE OF TRANSPORTATION:</p>
                         <div class="toggle-group">
-                            <button type="button" class="toggle-btn transport-btn" data-transport="drive">🚗 Driving (Complimentary Parking Required)</button>
+                            <button type="button" class="toggle-btn transport-btn" data-transport="drive">🚗 Driving</button>
                             <button type="button" class="toggle-btn transport-btn" data-transport="public">🚌 Not Driving</button>
-                        </div>
-
-                        <div class="motion-notice">
-                            ⚠️ Brief touchdown vibration ahead — guests sensitive to motion can brace for a short bump before taxiing to the gate.
                         </div>
 
                         <button type="button" id="btnConfirmInflight" class="btn-primary hidden" style="margin-top: 16px;">Submit Arrival Card & Prepare to Land</button>
@@ -284,10 +280,9 @@
             </div>
         </section>
 
-        <!-- TRANSITION 2: Runway Touchdown (Sky First Half -> Dark Blue -> Vibration -> Taxi -> Black Road) -->
+        <!-- TRANSITION 2: Taxiing to Gate + Seatbelt Sign Off -->
         <div class="scrolling-transition runway-touchdown-transition hidden" id="trans2">
-            <div class="touchdown-sticky" id="touchdownSticky">
-                <div class="touchdown-sky-layer" id="touchdownSkyLayer"></div>
+            <div class="touchdown-sticky road-black" id="touchdownSticky">
                 <div class="runway-lights-left"></div>
                 <div class="runway-lights-right"></div>
                 <div class="runway-centerline"></div>
@@ -321,63 +316,108 @@
                             <span class="hud-avatar-pill" id="touchdownAvatarBadge">👨</span>
                         </span>
                     </div>
-                    <p class="touchdown-status" id="touchdownStatusText">FINAL APPROACH...</p>
+                    <p class="touchdown-status" id="touchdownStatusText">TAXIING TO GATE</p>
                 </div>
             </div>
         </div>
 
-        <!-- STAGE 2: Airport-Style Black Flipboard (with Accessible White/Black Reading Mode Toggle) -->
+        <!-- STAGE 2: Passport Book Inspection & Batch Stamp -->
         <section class="flight-stage scene-arrivals hidden" id="stage-arrivals-board">
-            <div class="fids-wrapper animate-in">
-                <div class="fids-accessibility-bar">
+            <div class="passport-wrapper animate-in" id="passportStageWrapper">
+                <div class="passport-top-controls">
                     <button type="button" class="btn-accessible-toggle" id="btnToggleAccessible" aria-pressed="false">
                         Aa Accessible Reading Mode: OFF
                     </button>
                 </div>
 
-                <div class="fids-terminal-board" id="fidsBoard">
-
-                    <div class="fids-top-bar">
-                        <h2 class="fids-header">Looking Forward to see you</h2>
+                <div class="passport-counter-card" id="passportCounterCard">
+                    <div class="passport-booth-header">
+                        <span class="booth-tag">PASSPORT CONTROL • ALL PASSENGERS</span>
+                        <h2>Review Your Passports</h2>
+                        <p id="passportCounterSubtitle">Check everyone's details below, then click Confirm to stamp all passports.</p>
                     </div>
 
-                    <div class="fids-email-row" id="placardEmailRow">
-                        <span class="fids-parking-label">EMAIL (OPTIONAL)</span>
-                        <span class="flap-cell flap-cell-compact flap-cell-email" id="flapEmailInfo">NOT PROVIDED</span>
-                    </div>
-
-                    <div class="fids-passengers-panel">
-                        <div class="fids-board-subbar">
-                            <span>PASSENGER</span>
-                            <span>FOOD CHOICE/NOTES</span>
+                    <div class="passport-summary-strip">
+                        <div>
+                            <span class="passport-meta-label">EMAIL</span>
+                            <strong id="passportEmailDisplay">Not provided</strong>
                         </div>
-                        <div class="fids-passenger-flips" id="fidsPassengerFlips"></div>
-
-                        <div class="fids-parking-row">
-                            <span class="fids-parking-label">PARKING / ARRIVAL INFO</span>
-                            <span class="flap-cell flap-cell-compact" id="flapParkingInfo">CHECKING...</span>
+                        <div>
+                            <span class="passport-meta-label">MODE OF TRANSPORTATION</span>
+                            <strong id="passportParkingDisplay">Not Driving</strong>
                         </div>
                     </div>
 
-                    <div class="fids-action-bar" id="fidsActionBar">
-                        <button type="button" class="btn-fids-secondary" onclick="editSection('kiosk')">← Edit Info</button>
-                        <button type="button" class="btn-fids-confirm" id="btnFinalConfirm">Confirm</button>
+                    <div class="passport-books-grid" id="passportPassengerList"></div>
+
+                    <div class="passport-action-bar" id="passportActionBar">
+                        <button type="button" class="btn-passport-secondary" onclick="editSection('kiosk')">← Edit Info</button>
+                        <button type="button" class="btn-passport-confirm" id="btnFinalConfirm">Confirm & Stamp All</button>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- Final Confirmed State: Venue & Calendar Exports -->
-                <div class="destination-arrival-banner hidden" id="finalConfirmedBanner">
-                    <div class="arrival-badge">✅ RSVP CONFIRMED • ARRIVED AT DESTINATION</div>
-                    <div class="confirmed-avatar-row" id="confirmedAvatarRow"></div>
-                    <h2>Looking forward to meeting you!</h2>
-                    <p class="venue-highlight">Crowne Plaza Changi Airport T3 — Camellia Room, Level 2</p>
-                    <p class="venue-sub">75 Airport Boulevard, Singapore 819664</p>
-                    <p class="venue-time"><strong>Saturday, 5 June 2027</strong> • Reception at 12:00 PM | Wedding Lunch at 12:30 PM</p>
+        <!-- FULL-SCREEN ARRIVAL WALK-THROUGH (Glass Doors + Cute Silhouette Hosts) -->
+        <div class="arrival-fullscreen-overlay hidden" id="arrivalWalkOverlay">
+            <div class="arrival-doors-left" id="arrivalDoorLeft"></div>
+            <div class="arrival-doors-right" id="arrivalDoorRight"></div>
 
-                    <div class="calendar-buttons">
-                        <button type="button" class="btn-calendar google-cal" onclick="addToGoogle()">📅 Add to Google Calendar</button>
-                        <button type="button" class="btn-calendar apple-cal" onclick="addToApple()">🍎 Add to Apple Calendar</button>
+            <div class="arrival-scene-content">
+                <div class="arrival-signpost">ARRIVALS • CHANGI T3</div>
+                <div class="arrival-hosts">
+                    <div class="host-card">
+                        <svg class="host-silhouette wave-left" viewBox="0 0 180 210" aria-label="Pang Yong silhouette">
+                            <circle cx="84" cy="56" r="31" fill="#0f172a" />
+                            <path d="M56 44 Q74 22 104 31 Q113 38 112 48 Q93 39 76 47 Q64 43 56 44 Z" fill="#0f172a" />
+                            <path d="M40 192 C42 132, 60 112, 84 112 C108 112, 126 132, 128 192 Z" fill="#0f172a" />
+                            <path d="M73 124 L84 130 L73 136 Z M95 124 L84 130 L95 136 Z" fill="#f8fafc" />
+                            <circle cx="84" cy="130" r="3.5" fill="#f8fafc" />
+                            <path d="M116 136 Q146 112 156 76" stroke="#0f172a" stroke-width="18" stroke-linecap="round" fill="none" />
+                            <circle cx="157" cy="72" r="10.5" fill="#0f172a" />
+                        </svg>
+                        <span class="host-name">Pang Yong</span>
                     </div>
+
+                    <span class="arrival-heart">💛</span>
+
+                    <div class="host-card">
+                        <svg class="host-silhouette wave-right" viewBox="0 0 180 210" aria-label="Rui Mei silhouette">
+                            <path d="M44 126 C36 48, 56 18, 96 18 C136 18, 156 48, 148 126 C128 134, 64 134, 44 126 Z" fill="#0f172a" opacity="0.22" />
+                            <circle cx="96" cy="58" r="29" fill="#0f172a" />
+                            <circle cx="69" cy="48" r="10.5" fill="#0f172a" />
+                            <circle cx="123" cy="48" r="10.5" fill="#0f172a" />
+                            <path d="M52 192 L76 114 L116 114 L140 192 Z" fill="#0f172a" />
+                            <path d="M72 134 Q40 112 28 76" stroke="#0f172a" stroke-width="16" stroke-linecap="round" fill="none" />
+                            <circle cx="27" cy="72" r="10" fill="#0f172a" />
+                            <circle cx="120" cy="152" r="13" fill="#0f172a" />
+                            <circle cx="131" cy="144" r="8" fill="#0f172a" />
+                            <circle cx="111" cy="145" r="7.5" fill="#0f172a" />
+                        </svg>
+                        <span class="host-name">Rui Mei</span>
+                    </div>
+                </div>
+                <p class="arrival-welcome-copy">Welcome! We are so excited to see you!</p>
+
+                <div class="walker-party" id="walkerParty">
+                    <span class="walker-avatar">👨</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINAL CALENDAR & VENUE INVITE SCREEN -->
+        <section class="flight-stage scene-calendar hidden" id="stage-calendar-invite">
+            <div class="destination-arrival-banner" id="finalConfirmedBanner">
+                <div class="arrival-badge">✅ PASSPORTS STAMPED • RSVP CONFIRMED</div>
+                <div class="confirmed-avatar-row" id="confirmedAvatarRow"></div>
+                <h2>Looking forward to celebrating with you!</h2>
+                <p class="venue-highlight">Crowne Plaza Changi Airport T3 — Camellia Room, Level 2</p>
+                <p class="venue-sub">75 Airport Boulevard, Singapore 819664</p>
+                <p class="venue-time"><strong>Saturday, 5 June 2027</strong> • Reception at 12:00 PM | Wedding Lunch at 12:30 PM</p>
+
+                <div class="calendar-buttons">
+                    <button type="button" class="btn-calendar google-cal" onclick="addToGoogle()">📅 Add to Google Calendar</button>
+                    <button type="button" class="btn-calendar apple-cal" onclick="addToApple()">🍎 Add to Apple Calendar</button>
                 </div>
             </div>
         </section>

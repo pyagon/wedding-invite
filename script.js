@@ -1,6 +1,28 @@
 gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
-// Avatar Categories: Default Cute (default Guy 👨), Guy & Girl (one each), and All 12 Zodiac Animals
+// Paste your Google Apps Script /exec URL here after Step 3
+const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzoaMj-j1gyJMTrrmU5eDTNqlNPE7OoB2CuX9a7saNd_Zy2QEJm9WTHGHWfg5fVr53e/exec";
+
+async function submitRsvpToSheet(payload) {
+    if (!GOOGLE_SHEET_WEBAPP_URL || GOOGLE_SHEET_WEBAPP_URL.includes("PASTE_YOUR")) return;
+    try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+    } catch (err) {
+        console.error("Failed to save RSVP to sheet:", err);
+    }
+}
+
+function toSentenceCase(text) {
+    const cleaned = String(text || "").trim().replace(/\s+/g, " ");
+    if (!cleaned) return "";
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+}
+
 const AVATAR_CATEGORIES = [
     {
         title: "Default Cute Crew",
@@ -49,7 +71,6 @@ const AVATAR_CATEGORIES = [
 const ALL_AVATAR_EMOJIS = AVATAR_CATEGORIES.flatMap(cat => cat.items.map(i => i.emoji));
 const DEFAULT_AVATARS = AVATAR_CATEGORIES[0].items.map(i => i.emoji);
 
-// 1. Unified Passenger Itinerary System (Per-Guest Avatar, Meal & Dietary Tracking + Optional Email)
 let pax = { adult: 1, kids: 0 };
 let passengerDrafts = {
     adult: [{ name: "", avatar: "👨" }],
@@ -61,48 +82,11 @@ let guestData = {
     passengers: [],
     parking: null
 };
-// Paste the Google Apps Script Web App URL (ending in /exec) here after deploying.
-const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzoaMj-j1gyJMTrrmU5eDTNqlNPE7OoB2CuX9a7saNd_Zy2QEJm9WTHGHWfg5fVr53e/exec";
-let rsvpSubmitted = false;
-
-function submitRsvpToSheet(status) {
-    if (rsvpSubmitted) return;
-    if (!GOOGLE_SHEET_WEBAPP_URL || GOOGLE_SHEET_WEBAPP_URL.includes("PASTE_YOUR")) {
-        console.warn("RSVP not sent: GOOGLE_SHEET_WEBAPP_URL is not set yet.");
-        return;
-    }
-    rsvpSubmitted = true;
-    const payload = {
-        status: status,
-        primaryName: guestData.primaryName || document.getElementById('guestName').value.trim(),
-        email: guestData.email || "",
-        parking: guestData.parking === true,
-        passengers: (guestData.passengers || []).map(p => ({
-            name: p.name || "",
-            type: p.type || "Adult",
-            avatar: p.avatar || "",
-            meal: p.meal || "non-veg",
-            dietary: p.dietary || ""
-        }))
-    };
-    // text/plain + no-cors avoids a CORS preflight that Apps Script cannot answer.
-    fetch(GOOGLE_SHEET_WEBAPP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-    }).catch(err => {
-        console.error("RSVP submit failed:", err);
-        rsvpSubmitted = false;
-    });
-}
-
 let activeMealGuestIndex = 0;
 let isEditingFromBoard = false;
 let modalTarget = null;
 let seatbeltDimTimeout = null;
 
-// 2. Parallax Cloud Track Engine
 function initClouds() {
     const container = document.getElementById('clouds');
     if (!container) return;
@@ -135,17 +119,18 @@ function initClouds() {
 }
 initClouds();
 
-// Generate Speed / Wind Action Lines for Takeoff Transition
+// Vertical takeoff contrail streaks
 function initTakeoffLines() {
     const container = document.getElementById('takeoffLines');
     if (!container) return;
-    for (let i = 0; i < 32; i++) {
+    container.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
         const line = document.createElement('div');
         line.className = 'speed-line';
-        line.style.left = Math.random() * 100 + '%';
-        line.style.height = (Math.random() * 130 + 70) + 'px';
-        line.style.animationDelay = (Math.random() * 0.8) + 's';
-        line.style.animationDuration = (0.45 + Math.random() * 0.35) + 's';
+        line.style.left = (Math.random() * 100) + '%';
+        line.style.height = (Math.random() * 170 + 110) + 'px';
+        line.style.animationDelay = (Math.random() * 0.9) + 's';
+        line.style.animationDuration = (0.75 + Math.random() * 0.45) + 's';
         container.appendChild(line);
     }
 }
@@ -185,6 +170,7 @@ function syncAvatarsAcrossJourney() {
     const napBubbles = document.getElementById('napPassengerBubbles');
     const arrivalStrip = document.getElementById('arrivalCardPaxStrip');
     const confirmedRow = document.getElementById('confirmedAvatarRow');
+    const walkerParty = document.getElementById('walkerParty');
 
     if (napBadge) napBadge.innerText = lead.avatar;
 
@@ -221,6 +207,16 @@ function syncAvatarsAcrossJourney() {
             confirmedRow.appendChild(chip);
         });
     }
+
+    if (walkerParty) {
+        walkerParty.innerHTML = '';
+        guestData.passengers.forEach(p => {
+            const span = document.createElement('span');
+            span.className = 'walker-avatar';
+            span.innerText = p.avatar;
+            walkerParty.appendChild(span);
+        });
+    }
 }
 
 function setJourneyMilestone(percentage) {
@@ -231,7 +227,7 @@ function setJourneyMilestone(percentage) {
     });
 }
 
-// 3. Gate Control Interactions
+// Gate Control Interactions
 document.getElementById('btnOpenEnvelope').addEventListener('click', () => {
     const nameInput = document.getElementById('guestName');
     const name = nameInput ? nameInput.value.trim() : "";
@@ -256,8 +252,12 @@ document.getElementById('btnReject').addEventListener('click', () => {
         gsap.to("#guestName", { x: [-12, 12, -12, 12, 0], duration: 0.4 });
         return;
     }
-    guestData.primaryName = name;
-    submitRsvpToSheet('DECLINED');
+
+    submitRsvpToSheet({
+        status: "DECLINED",
+        primaryName: name
+    });
+
     document.getElementById('rejectName').innerText = name;
     gsap.to("#envelopeWrapper", {
         opacity: 0,
@@ -270,7 +270,7 @@ document.getElementById('btnReject').addEventListener('click', () => {
     });
 });
 
-// 4. Kiosk Counter Operations with Full-Screen Avatar Studio (In-Place Refresh)
+// Kiosk Counter & Avatar Studio
 function updatePax(type, val) {
     if (type === 'adult') {
         if (pax.adult + val < 1) return;
@@ -293,7 +293,6 @@ function updatePax(type, val) {
     }
 
     document.getElementById(type + 'Count').innerText = pax[type];
-
     gsap.fromTo("#kioskIndicator",
         { backgroundColor: "#ff9800", boxShadow: "0 0 15px #ff9800" },
         { backgroundColor: "#2ecc71", boxShadow: "0 0 8px #2ecc71", duration: 0.15, yoyo: true, repeat: 2 }
@@ -496,14 +495,13 @@ document.getElementById('btnConfirmCheckIn').addEventListener('click', async () 
         isEditingFromBoard = false;
         gsap.to(window, { scrollTo: "#stage-arrivals-board", duration: 1.0, ease: "power2.inOut" });
         await new Promise(r => setTimeout(r, 400));
-        refreshBoardManifest();
+        renderPassportBooks();
         return;
     }
 
     revealInflightJourney();
 });
 
-// 5. Extended Takeoff Sequence Auto-Scroll -> In-Flight Cabin
 async function revealInflightJourney() {
     syncAvatarsAcrossJourney();
     document.getElementById('globalProgress').style.display = 'block';
@@ -520,7 +518,7 @@ async function revealInflightJourney() {
     setJourneyMilestone(55);
 }
 
-// 6. Per-Passenger Meal & Dietary Selection UI
+// Meal & Dietary UI
 function renderMealGuestTabs() {
     const tabContainer = document.getElementById('passengerMealTabs');
     if (!tabContainer) return;
@@ -546,7 +544,7 @@ function saveCurrentGuestDietary() {
     if (!guestData.passengers[activeMealGuestIndex]) return;
     const notesEl = document.getElementById('dietaryNotes');
     if (notesEl) {
-        guestData.passengers[activeMealGuestIndex].dietary = notesEl.value.trim();
+        guestData.passengers[activeMealGuestIndex].dietary = toSentenceCase(notesEl.value);
     }
 }
 
@@ -617,7 +615,7 @@ document.getElementById('btnConfirmMeal').addEventListener('click', async () => 
         isEditingFromBoard = false;
         gsap.to(window, { scrollTo: "#stage-arrivals-board", duration: 1.0, ease: "power2.inOut" });
         await new Promise(r => setTimeout(r, 400));
-        refreshBoardManifest();
+        renderPassportBooks();
         return;
     }
 
@@ -640,22 +638,28 @@ document.getElementById('btnConfirmMeal').addEventListener('click', async () => 
 
     await new Promise(r => setTimeout(r, 500));
 
+    // Single slow blink into darkness
     syncAvatarsAcrossJourney();
     const napOverlay = document.getElementById('cabinNapOverlay');
     napOverlay.classList.remove('hidden');
     document.body.classList.add('nap-active');
-    gsap.fromTo("#foodComaBubble", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.4)" });
+    gsap.fromTo("#foodComaBubble", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" });
 
     try {
-        await gsap.to(napOverlay, { opacity: 1, duration: 2.2, ease: "sine.inOut" });
+        const blinkTl = gsap.timeline();
+        blinkTl
+            .to(napOverlay, { opacity: 0.88, duration: 1.25, ease: "sine.inOut" })
+            .to(napOverlay, { opacity: 0.18, duration: 1.15, ease: "sine.inOut" })
+            .to(napOverlay, { opacity: 1, duration: 1.65, ease: "sine.inOut" });
+        await blinkTl;
 
         setJourneyMilestone(75);
-        await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 1400));
 
         document.getElementById('mealServicePhase').classList.add('hidden');
         document.getElementById('arrivalCardPhase').classList.remove('hidden');
 
-        await gsap.to(napOverlay, { opacity: 0, duration: 2.0, ease: "sine.inOut" });
+        await gsap.to(napOverlay, { opacity: 0, duration: 1.4, ease: "sine.inOut" });
     } finally {
         napOverlay.classList.add('hidden');
         document.body.classList.remove('nap-active');
@@ -665,7 +669,6 @@ document.getElementById('btnConfirmMeal').addEventListener('click', async () => 
     }
 });
 
-// Optional Email Sync inside Arrival Card
 const guestEmailInput = document.getElementById('guestEmail');
 if (guestEmailInput) {
     guestEmailInput.addEventListener('input', (e) => {
@@ -673,7 +676,6 @@ if (guestEmailInput) {
     });
 }
 
-// Parking / Transport Toggle inside Arrival Card
 const transportButtons = document.querySelectorAll('.transport-btn');
 const btnConfirmInflight = document.getElementById('btnConfirmInflight');
 
@@ -693,7 +695,7 @@ transportButtons.forEach(btn => {
     });
 });
 
-// Accessible Reading Mode Toggle (White BG, Black Text, No Placard)
+// Accessible Reading Mode Toggle
 const btnToggleAccessible = document.getElementById('btnToggleAccessible');
 if (btnToggleAccessible) {
     btnToggleAccessible.addEventListener('click', () => {
@@ -706,148 +708,47 @@ if (btnToggleAccessible) {
     });
 }
 
-// Airport-Rack Split-Flap Character Cycling Animation (Sequential Rows + Food Choice/Notes + Optional Email + Parking)
-const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-function scrambleFlapCell(el, text, durationMs = 1550, preserveCase = false) {
-    if (!el) return Promise.resolve();
-    const rawTarget = String(text || "NONE");
-    const cleanTarget = preserveCase ? rawTarget : rawTarget.toUpperCase();
-    const tokens = Array.from(cleanTarget);
-    const startTime = performance.now();
-    let lastSwap = 0;
-    el.classList.add("flipping");
-
-    return new Promise((resolve) => {
-        function tick(now) {
-            const elapsed = now - startTime;
-            const progress = Math.min(elapsed / durationMs, 1);
-
-            if (progress >= 1) {
-                el.innerText = cleanTarget;
-                el.classList.remove("flipping");
-                resolve();
-                return;
-            }
-
-            const swapInterval = 52 + progress * 85;
-            if (now - lastSwap >= swapInterval || el.innerText === "") {
-                lastSwap = now;
-                let scrambled = "";
-                for (let i = 0; i < tokens.length; i++) {
-                    const tk = tokens[i];
-                    if (tk === " " || tk === "@" || tk === ".") {
-                        scrambled += tk;
-                    } else if (i / tokens.length < Math.max(0, (progress - 0.25) / 0.75)) {
-                        scrambled += tk;
-                    } else {
-                        scrambled += FLAP_CHARS[Math.floor(Math.random() * FLAP_CHARS.length)];
-                    }
-                }
-                el.innerText = scrambled;
-            }
-            requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-    });
-}
-
-function formatMealPref(p) {
-    const meal = p.meal === 'veg' ? 'VEGETARIAN' : 'STANDARD';
-    const notes = p.dietary ? ` • ${p.dietary}` : '';
-    return `${meal}${notes}`;
-}
-
-function buildBoardRowsImmediately() {
-    const container = document.getElementById('fidsPassengerFlips');
-    if (!container) return [];
-
+// Render All Passenger Passport Booklets Up Front
+function renderPassportBooks() {
     const roster = guestData.passengers.length > 0
         ? guestData.passengers
-        : [{ avatar: "👨", name: guestData.primaryName || "GUEST", type: "Adult", meal: "non-veg", dietary: "" }];
+        : [{ avatar: "👨", name: guestData.primaryName || "Guest", type: "Adult", meal: "non-veg", dietary: "" }];
 
-    container.innerHTML = '';
-    return roster.map((p, idx) => {
-        const row = document.createElement('div');
-        row.className = 'fids-guest-row';
+    document.getElementById('passportEmailDisplay').innerText = guestData.email || "Not provided";
+    document.getElementById('passportParkingDisplay').innerText = guestData.parking === true ? "Driving" : "Not Driving";
 
-        const meta = document.createElement('div');
-        meta.className = 'fids-guest-meta';
+    const listEl = document.getElementById('passportPassengerList');
+    listEl.innerHTML = '';
 
-        const num = document.createElement('span');
-        num.className = 'fids-row-index';
-        num.innerText = String(idx + 1).padStart(2, '0');
+    roster.forEach((p, idx) => {
+        const book = document.createElement('div');
+        book.className = 'passport-booklet';
 
-        const avatar = document.createElement('span');
-        avatar.className = 'fids-row-avatar';
-        avatar.innerText = p.avatar || "👨";
+        const mealText = p.meal === 'veg' ? 'Vegetarian' : 'Standard';
+        const notesText = p.dietary ? toSentenceCase(p.dietary) : 'None';
+        const cleanMrzName = String(p.name || 'GUEST').toUpperCase().replace(/[^A-Z0-9]+/g, '<').slice(0, 18).padEnd(18, '<');
 
-        const nameCell = document.createElement('span');
-        nameCell.className = 'flap-cell';
-        nameCell.innerText = '---';
-
-        meta.appendChild(num);
-        meta.appendChild(avatar);
-        meta.appendChild(nameCell);
-
-        const detailCell = document.createElement('div');
-        detailCell.className = 'flap-cell flap-detail-wrap';
-
-        const labelSpan = document.createElement('span');
-        labelSpan.className = 'flap-inline-label';
-        labelSpan.innerText = 'FOOD CHOICE/NOTES';
-
-        const valueSpan = document.createElement('span');
-        valueSpan.className = 'flap-detail-value';
-        valueSpan.innerText = '---';
-
-        detailCell.appendChild(labelSpan);
-        detailCell.appendChild(valueSpan);
-
-        row.appendChild(meta);
-        row.appendChild(detailCell);
-        container.appendChild(row);
-
-        return {
-            nameCell,
-            detailValueEl: valueSpan,
-            name: p.name,
-            detail: formatMealPref(p)
-        };
+        book.innerHTML = `
+            <div class="passport-book-top">
+                <span>CHANGI WEDDING AIR • PASSPORT</span>
+                <span>PAX ${idx + 1}</span>
+            </div>
+            <div class="passport-book-body">
+                <div class="passport-photo-box">
+                    <span class="passport-photo-emoji">${p.avatar || "👨"}</span>
+                    <span class="passport-photo-code">${p.type.toUpperCase()}</span>
+                </div>
+                <div class="passport-fields">
+                    <div><span class="passport-field-label">Bearer</span><span class="passport-field-val">${p.name}</span></div>
+                    <div><span class="passport-field-label">Meal</span><span class="passport-field-val">${mealText}</span></div>
+                    <div style="grid-column: 1 / -1;"><span class="passport-field-label">Dietary Notes</span><span class="passport-field-val">${notesText}</span></div>
+                </div>
+            </div>
+            <div class="passport-mrz">P&lt;SGP${cleanMrzName}&lt;&lt;05062027&lt;&lt;&lt;&lt;&lt;&lt;</div>
+            <div class="passport-stamp-overlay" id="passportStamp-${idx}">APPROVED</div>
+        `;
+        listEl.appendChild(book);
     });
-}
-
-async function animateAllBoardFlaps() {
-    const rows = buildBoardRowsImmediately();
-    const emailEl = document.getElementById('flapEmailInfo');
-    const parkingEl = document.getElementById('flapParkingInfo');
-
-    const emailText = guestData.email ? guestData.email : 'NOT PROVIDED (OPTIONAL)';
-    if (emailEl) {
-        emailEl.innerText = '---';
-        await scrambleFlapCell(emailEl, emailText, 1250, true);
-    }
-
-    if (parkingEl) parkingEl.innerText = '---';
-
-    for (let i = 0; i < rows.length; i++) {
-        await Promise.all([
-            scrambleFlapCell(rows[i].nameCell, rows[i].name, 1450),
-            scrambleFlapCell(rows[i].detailValueEl, rows[i].detail, 1750)
-        ]);
-        await new Promise(r => setTimeout(r, 260));
-    }
-
-    const parkingText = guestData.parking === true
-        ? 'DRIVING • COMPLIMENTARY PARKING RESERVED'
-        : 'NOT DRIVING • NO PARKING NEEDED';
-    if (parkingEl) {
-        await scrambleFlapCell(parkingEl, parkingText, 1600);
-    }
-}
-
-function refreshBoardManifest() {
-    animateAllBoardFlaps();
 }
 
 function resetOverheadSeatbeltSignUI() {
@@ -855,18 +756,17 @@ function resetOverheadSeatbeltSignUI() {
         clearTimeout(seatbeltDimTimeout);
         seatbeltDimTimeout = null;
     }
+    const sticky = document.getElementById('touchdownSticky');
+    if (sticky) sticky.classList.remove('parked-at-gate');
+
     const housing = document.getElementById('psuSignHousing');
     if (housing) {
         housing.classList.remove('seatbelt-off');
         housing.classList.add('seatbelt-active');
     }
-    const sticky = document.getElementById('touchdownSticky');
-    if (sticky) {
-        sticky.classList.remove('sky-darkening', 'road-black');
-    }
 }
 
-function dimSeatbeltSignAfterTouchdown(delayMs = 450) {
+function dimSeatbeltSignAfterTaxi() {
     if (seatbeltDimTimeout) clearTimeout(seatbeltDimTimeout);
     seatbeltDimTimeout = setTimeout(() => {
         const housing = document.getElementById('psuSignHousing');
@@ -874,10 +774,10 @@ function dimSeatbeltSignAfterTouchdown(delayMs = 450) {
             housing.classList.remove('seatbelt-active');
             housing.classList.add('seatbelt-off');
         }
-    }, delayMs);
+    }, 1200);
 }
 
-// Submit Arrival Card -> Sky First Half -> Dark Blue -> Vibration -> Taxi (Seatbelt ON) -> Gate -> Seatbelt OFF -> Flipboard
+// Taxiing -> Gate -> Stop Motion -> Seatbelt Sign Off -> Passport Booklets
 document.getElementById('btnConfirmInflight').addEventListener('click', async () => {
     if (guestData.parking === null) return;
     isEditingFromBoard = false;
@@ -888,89 +788,94 @@ document.getElementById('btnConfirmInflight').addEventListener('click', async ()
 
     const trans2El = document.getElementById('trans2');
     const stickyEl = document.getElementById('touchdownSticky');
-    const touchdownHud = document.getElementById('touchdownHud');
     const statusText = document.getElementById('touchdownStatusText');
 
     trans2El.classList.remove('hidden');
     document.getElementById('stage-arrivals-board').classList.remove('hidden');
-    buildBoardRowsImmediately();
+    renderPassportBooks();
 
     setJourneyMilestone(100);
     ScrollTrigger.refresh();
 
-    // 1. Daylight sky descent (extended)
-    if (statusText) statusText.innerText = 'CRUISING THROUGH DAYLIGHT SKY...';
-    await gsap.to(window, { scrollTo: { y: trans2El, offsetY: 0 }, duration: 1.4, ease: "power2.inOut" });
-    await gsap.to(window, { scrollTo: { y: trans2El.offsetTop + trans2El.offsetHeight * 0.36 }, duration: 3.6, ease: "none" });
+    if (statusText) statusText.innerText = 'TAXIING TO GATE';
+    await gsap.to(window, { scrollTo: { y: trans2El, offsetY: 0 }, duration: 0.9, ease: "power2.inOut" });
+    await gsap.to(window, { scrollTo: { y: trans2El.offsetTop + trans2El.offsetHeight - window.innerHeight }, duration: 3.6, ease: "none" });
 
-    // 2. Dark navy approach (extended)
-    if (stickyEl) stickyEl.classList.add('sky-darkening');
-    if (statusText) statusText.innerText = 'DESCENDING INTO DARK NAVY...';
-    await gsap.to(window, { scrollTo: { y: trans2El.offsetTop + trans2El.offsetHeight * 0.62 }, duration: 3.6, ease: "power1.in" });
+    if (stickyEl) stickyEl.classList.add('parked-at-gate');
+    if (statusText) statusText.innerText = 'PARKED AT GATE';
+    dimSeatbeltSignAfterTaxi();
+    await new Promise(r => setTimeout(r, 2400));
 
-    // 3. Touchdown vibration (seatbelt stays ON)
-    if (statusText) statusText.innerText = 'TOUCHDOWN VIBRATION • SEATBELTS ON';
-    gsap.fromTo(touchdownHud,
-        { x: -4, y: 2, rotate: -0.4 },
-        { x: 4, y: -2, rotate: 0.4, duration: 0.075, repeat: 32, yoyo: true, ease: "none" }
-    );
-    gsap.fromTo("body",
-        { x: -2 },
-        { x: 2, duration: 0.075, repeat: 28, yoyo: true, ease: "none", onComplete: () => gsap.set("body", { x: 0 }) }
-    );
-    await new Promise(r => setTimeout(r, 1200));
-
-    // 4. Taxiing along runway to gate (seatbelt stays ON the entire time)
-    if (statusText) statusText.innerText = 'TAXIING TO GATE • SEATBELTS ON';
-    await gsap.to(window, { scrollTo: { y: trans2El.offsetTop + trans2El.offsetHeight - window.innerHeight }, duration: 5.2, ease: "none" });
-
-    // 5. Arrival at gate -> road black -> THEN turn off seatbelt sign
-    if (stickyEl) stickyEl.classList.add('road-black');
-    if (statusText) statusText.innerText = 'ARRIVED AT GATE • UNFASTEN SEATBELTS';
-    dimSeatbeltSignAfterTouchdown(450);
-
-    // Hold at gate so the status change and plane position are clearly visible
-    await new Promise(r => setTimeout(r, 3400));
-
-    await gsap.to(window, { scrollTo: "#stage-arrivals-board", duration: 1.2, ease: "power2.out" });
-    await animateAllBoardFlaps();
+    await gsap.to(window, { scrollTo: "#stage-arrivals-board", duration: 1.1, ease: "power2.out" });
 });
 
-// Edit Passenger Info from the Flipboard
 function editSection(section) {
-    rsvpSubmitted = false;
     isEditingFromBoard = true;
-    document.getElementById('finalConfirmedBanner').classList.add('hidden');
-    document.getElementById('fidsActionBar').classList.remove('hidden');
-
     if (section === 'kiosk') {
         gsap.set("#envelope", { rotationY: 180 });
         gsap.to(window, { scrollTo: "#rsvp-gate", duration: 1.0, ease: "power2.inOut" });
     }
 }
 
-// Confirm on Flipboard -> Reveal Venue & Calendar Banner
-document.getElementById('btnFinalConfirm').addEventListener('click', () => {
-    submitRsvpToSheet('CONFIRMED');
-    syncAvatarsAcrossJourney();
-    const banner = document.getElementById('finalConfirmedBanner');
-    document.getElementById('fidsActionBar').classList.add('hidden');
-    banner.classList.remove('hidden');
+// Confirm (bottom-right) -> Stamp ALL Passports -> Submit to Sheet -> Full-Screen Walk-Through -> Fade to Calendar
+document.getElementById('btnFinalConfirm').addEventListener('click', async () => {
+    const confirmBtn = document.getElementById('btnFinalConfirm');
+    confirmBtn.disabled = true;
+    confirmBtn.innerText = "Stamping passports...";
 
-    gsap.fromTo(banner,
-        { opacity: 0, y: 25, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }
-    );
-    gsap.to(window, { scrollTo: { y: banner, offsetY: 90 }, duration: 0.8, ease: "power2.out" });
+    syncAvatarsAcrossJourney();
+    submitRsvpToSheet({
+        status: "CONFIRMED",
+        primaryName: guestData.primaryName,
+        email: guestData.email,
+        parking: guestData.parking,
+        passengers: guestData.passengers
+    });
+
+    const stamps = document.querySelectorAll('.passport-stamp-overlay');
+    for (let i = 0; i < stamps.length; i++) {
+        stamps[i].classList.add('stamped');
+        await new Promise(r => setTimeout(r, 420));
+    }
+    await new Promise(r => setTimeout(r, 700));
+
+    // Full-screen arrival walk-through: doors open slowly, guests walk toward Pang Yong & Rui Mei
+    const overlay = document.getElementById('arrivalWalkOverlay');
+    overlay.classList.remove('fade-out');
+    overlay.classList.remove('doors-open');
+    overlay.classList.remove('hidden');
+    gsap.set("#walkerParty", { y: 160, scale: 0.72, opacity: 0 });
+
+    await new Promise(r => setTimeout(r, 350));
+    overlay.classList.add('doors-open');
+
+    await gsap.to("#walkerParty", {
+        y: -25,
+        scale: 1.08,
+        opacity: 1,
+        duration: 2.9,
+        ease: "power2.out"
+    });
+    await new Promise(r => setTimeout(r, 1200));
+
+    // Fade to calendar invite screen
+    document.getElementById('stage-calendar-invite').classList.remove('hidden');
+    window.scrollTo({ top: document.getElementById('stage-calendar-invite').offsetTop, behavior: "instant" });
+
+    overlay.classList.add('fade-out');
+    await new Promise(r => setTimeout(r, 950));
+    overlay.classList.add('hidden');
+    confirmBtn.disabled = false;
+    confirmBtn.innerText = "Confirm & Stamp All";
 });
 
 // Core Calendar Export Links Configuration (12:30 PM Wedding Lunch)
 function addToGoogle() {
     const baseUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE";
-    const title = "&text=Pang+Yong+%26+Rui+Mei%27s+Wedding+Lunch";
+    const title = "&text=Celebrate+With+Us%21+Pang+Yong+%26+Rui+Mei%27s+Wedding+Lunch";
     const loc = "&location=Crowne+Plaza+Changi+Airport+T3,+Camellia+Room+Level+2,+75+Airport+Blvd,+Singapore+819664";
     const dates = "&dates=20270605T043000Z/20270605T073000Z";
-    const details = "&details=We+look+forward+to+celebrating+our+wedding+lunch+with+you!+Reception+begins+at+12:00+PM+and+lunch+starts+at+12:30+PM.";
+    const details = "&details=We+can%27t+wait+to+celebrate+our+wedding+lunch+with+you%21+Reception+begins+at+12:00+PM+and+lunch+starts+at+12:30+PM.";
     window.open(baseUrl + title + dates + loc + details, '_blank');
 }
 
@@ -984,9 +889,9 @@ function addToApple() {
         "DTSTAMP:20260520T000000Z",
         "DTSTART:20270605T043000Z",
         "DTEND:20270605T073000Z",
-        "SUMMARY:Pang Yong & Rui Mei's Wedding Lunch",
+        "SUMMARY:Celebrate With Us! Pang Yong & Rui Mei's Wedding Lunch",
         "LOCATION:Crowne Plaza Changi Airport T3, Camellia Room Level 2, 75 Airport Blvd, Singapore 819664",
-        "DESCRIPTION:We look forward to celebrating our wedding lunch with you! Reception begins at 12:00 PM and lunch starts at 12:30 PM.",
+        "DESCRIPTION:We can't wait to celebrate our wedding lunch with you! Reception begins at 12:00 PM and lunch starts at 12:30 PM.",
         "END:VEVENT",
         "END:VCALENDAR"
     ].join("\r\n");
